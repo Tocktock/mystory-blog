@@ -67,3 +67,16 @@ test('sitemap check reports missing, noindex and unknown URLs', (t) => {
     '/tags/c%23/ is noindex but listed in the sitemap',
   ]);
 });
+
+test('sitemap check rejects unexpected noindex even when the URL is omitted', (t) => {
+  const outDir = buildFixture({
+    pages: { ...pages, 'records/topic/post': noindexHead, tags: noindexHead },
+    listed: ['/', '/tags/백준/', '/tags/a&b/'],
+  });
+  t.after(() => rmSync(outDir, { recursive: true, force: true }));
+
+  assert.deepEqual(verifySitemap(outDir).errors.sort(), [
+    '/records/topic/post/ unexpectedly has noindex',
+    '/tags/ unexpectedly has noindex',
+  ]);
+});
