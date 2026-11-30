@@ -9,6 +9,7 @@ import { indexBuiltPages, readPageMeta } from '../src/utils/sitemapSerialize.mjs
   @astrojs/sitemap catches errors from its serialize hook, logs them and skips writing the
   sitemap, while `astro build` still exits 0, so without this check a deploy could ship with
   no sitemap at all. The sitemap must list every page without `noindex` and no page with it.
+  Check which routes may carry `noindex` even when the sitemap already leaves them out.
 */
 
 /** @type {Record<string, string>} */
@@ -53,6 +54,10 @@ export function verifySitemap(outDir) {
   for (const [path, htmlFile] of pages) {
     if (readPageMeta(readFileSync(htmlFile, 'utf8')).noindex) {
       noindex += 1;
+      // The SEO browser test checks which individual tag detail pages are excluded.
+      if (path !== '/search/' && !/^\/tags\/[^/]+\/$/.test(path)) {
+        errors.push(`${path} unexpectedly has noindex`);
+      }
       if (listed.has(path)) errors.push(`${path} is noindex but listed in the sitemap`);
     } else if (!listed.has(path)) {
       errors.push(`${path} is indexable but missing from the sitemap`);
