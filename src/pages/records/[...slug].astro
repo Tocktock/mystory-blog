@@ -1,10 +1,9 @@
 ---
-import { type CollectionEntry, getCollection } from 'astro:content';
+import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
-import { render } from 'astro:content';
 import GiscusComments from '../../components/GiscusComments.astro';
 import SeriesProgress from '../../components/records/SeriesProgress.astro';
-import { sortSeriesPosts } from '../../utils/seriesPosts';
+import { postTags } from '../../utils/tags';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -20,18 +19,20 @@ const post = Astro.props as Props;
 const { Content } = await render(post);
 
 const seriesPosts = post.data.series
-  ? (await getCollection('blog'))
-      .filter((candidate) => candidate.data.series === post.data.series)
-      .sort(sortSeriesPosts)
+  ? await getCollection('blog', (candidate) => candidate.data.series === post.data.series)
   : [];
 ---
 
-<BlogPost {...post.data} slug={post.id} ogImage={`/og/${post.id}.png`}>
-  <div class="article-body">
+<BlogPost {...post.data} tags={postTags(post.id, post.data.tags)} slug={post.id}>
+  <div
+    class="article-body"
+    data-description={post.data.description}
+    data-pagefind-index-attrs="data-description"
+  >
     <Content />
   </div>
 
   <SeriesProgress seriesSlug={post.data.series} currentId={post.id} posts={seriesPosts} />
 
-  <GiscusComments />
+  <GiscusComments lang={post.data.lang} />
 </BlogPost>

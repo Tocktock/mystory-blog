@@ -14,8 +14,9 @@ const { cat } = Astro.props as Props;
     <Image
       src={cat.image}
       alt={cat.imageAlt}
+      width={640}
       widths={[320, 480, 640]}
-      sizes="(max-width: 700px) calc(100vw - 48px), 320px"
+      sizes="(max-width: 408px) calc(100vw - 48px), (max-width: 760px) 360px, 320px"
       loading="lazy"
       decoding="async"
       class="cat-profile__image"

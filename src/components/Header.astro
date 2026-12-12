@@ -4,20 +4,20 @@ import HeaderLink from './HeaderLink.astro';
 import { creations } from '../data/creations';
 import { navLinks } from '../data/siteNavigation';
 import { routes } from '../utils/routes';
+import { countPublishedSeries } from '../utils/seriesPosts';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
 // Live counts appended to a few menu hints, e.g. "지금까지 쓴 글 · 67편".
 const posts = await getCollection('blog');
-const seriesCount = new Set(posts.map((post) => post.data.series).filter(Boolean)).size;
 const counts: Record<string, string> = {
   [routes.records]: `${posts.length}편`,
-  [routes.series]: `${seriesCount}개`,
+  [routes.series]: `${countPublishedSeries(posts)}개`,
   [routes.creations]: `${creations.length}곡`,
 };
 ---
 
-<a class="skip-link" href="#main" data-pagefind-ignore>본문 바로가기</a>
+<a class="skip-link" lang="ko" href="#main" data-pagefind-ignore>본문 바로가기</a>
 <header class="site-header" data-pagefind-ignore>
   <a class="site-header__brand" href="/">JI YONG</a>
   <button
@@ -34,6 +34,7 @@ const counts: Record<string, string> = {
 
 <dialog
   id="index-dialog"
+  lang="ko"
   class="index-dialog"
   aria-labelledby="index-dialog-title"
   data-pagefind-ignore
@@ -79,7 +80,9 @@ const counts: Record<string, string> = {
     </ol>
   </nav>
   <div class="index-dialog__foot">
-    <p class="meta index-dialog__keys" aria-hidden="true">↑ ↓ 이동 · 1–7 바로 가기 · ESC 닫기</p>
+    <p class="meta index-dialog__keys" aria-hidden="true">
+      ↑ ↓ 이동 · 1–{navLinks.length} 바로 가기 · ESC 닫기
+    </p>
     <p class="kicker index-dialog__site">JI-YONG.COM</p>
     <a class="index-dialog__external" href="https://github.com/Tocktock" rel="noopener noreferrer">
       GITHUB <span aria-hidden="true">↗</span>
@@ -131,7 +134,7 @@ const counts: Record<string, string> = {
       dialog.showModal();
       openButton.setAttribute('aria-expanded', 'true');
       // Start on the page you are on (or the first item) instead of the close button.
-      (links.find((link) => link.getAttribute('aria-current') === 'page') ?? links[0])?.focus();
+      (links.find((link) => link.hasAttribute('aria-current')) ?? links[0])?.focus();
     });
 
     closeButton?.addEventListener('click', closeMenu);
@@ -202,6 +205,9 @@ const counts: Record<string, string> = {
   }
 
   .site-header__brand {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
     color: var(--fg);
     letter-spacing: 0.42em;
     text-decoration: none;
@@ -376,7 +382,13 @@ const counts: Record<string, string> = {
   .index-dialog__nav :global(.index-dialog__link:hover) .index-dialog__label,
   .index-dialog__nav :global(.index-dialog__link:focus-visible) .index-dialog__label {
     color: var(--accent);
-    transform: translateX(10px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .index-dialog__nav :global(.index-dialog__link:hover) .index-dialog__label,
+    .index-dialog__nav :global(.index-dialog__link:focus-visible) .index-dialog__label {
+      transform: translateX(10px);
+    }
   }
 
   .index-dialog__nav :global(.index-dialog__link:hover) .index-dialog__hint,
@@ -390,13 +402,13 @@ const counts: Record<string, string> = {
     transform: none;
   }
 
-  .index-dialog__nav :global(.index-dialog__link[aria-current='page']) .index-dialog__label,
-  .index-dialog__nav :global(.index-dialog__link[aria-current='page']) .index-dialog__num {
+  .index-dialog__nav :global(.index-dialog__link[aria-current]) .index-dialog__label,
+  .index-dialog__nav :global(.index-dialog__link[aria-current]) .index-dialog__num {
     color: var(--accent);
   }
 
   /* A small dot beside the number marks the page you are on (empty content, so nothing is announced). */
-  .index-dialog__nav :global(.index-dialog__link[aria-current='page']) .index-dialog__num::after {
+  .index-dialog__nav :global(.index-dialog__link[aria-current]) .index-dialog__num::after {
     display: inline-block;
     width: 5px;
     height: 5px;
@@ -408,6 +420,7 @@ const counts: Record<string, string> = {
   }
 
   .index-dialog__external {
+    white-space: nowrap;
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: var(--label-sm);
@@ -465,7 +478,13 @@ const counts: Record<string, string> = {
     }
   }
 
-  /* Short phones stack the hint under the label, which costs height; drop it there. */
+  /* Stacked hints need tighter rows to keep the footer on screen. */
+  @media (max-width: 700px) and (min-height: 721px) {
+    .index-dialog__nav :global(.index-dialog__link) {
+      padding-block: min(1vh, 16px);
+    }
+  }
+
   @media (max-width: 700px) and (max-height: 720px) {
     .index-dialog__hint {
       display: none;
@@ -492,14 +511,6 @@ const counts: Record<string, string> = {
 
     .index-dialog__foot {
       display: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .index-dialog[open],
-    .index-dialog[open] .index-dialog__nav li,
-    .index-dialog[open] .index-dialog__nav li::after {
-      animation: none;
     }
   }
 

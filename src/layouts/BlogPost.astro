@@ -1,6 +1,9 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
+import '@fontsource/noto-serif-kr/500.css';
+import '@fontsource/noto-serif-kr/600.css';
+import '@fontsource/dm-mono/500.css';
 import SiteLayout from './SiteLayout.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import PostMeta from '../components/records/PostMeta.astro';
@@ -51,7 +54,8 @@ const isRecordPost = sectionPath === routes.records;
 const showPostMeta = providedShowPostMeta ?? isRecordPost;
 const categoryEntry = getCategory(category);
 const showHero = isRecordPost && Boolean(heroImage);
-const heroImageAlt = heroImage ? (providedHeroImageAlt ?? `${title} 대표 이미지`) : '';
+const heroImageAlt =
+  providedHeroImageAlt ?? (lang === 'en' ? `Cover for ${title}` : `${title} 대표 이미지`);
 const heroBaseWidth = heroImage ? Math.min(1000, heroImage.width) : 1000;
 const heroWidths = heroImage
   ? [360, 480, 720, 1000, 1280].filter((width) => width <= heroImage.width)
@@ -138,11 +142,11 @@ const pageJsonLd =
     set:html={serializeJsonLd(breadcrumbJsonLd)}
   />
 
-  <article class="article">
+  <article class="article" data-pagefind-body lang={lang} data-pagefind-meta="lang[lang]">
     <header class="article__header">
       {
         isRecordPost ? (
-          <p class="meta article__breadcrumb">
+          <p class="meta article__breadcrumb" lang="ko" data-pagefind-ignore>
             <a href={routes.records}>RECORDS</a>
             <span aria-hidden="true">/</span>
             <a href={routes.category(categoryEntry.slug)}>{categoryEntry.label}</a>
@@ -151,10 +155,18 @@ const pageJsonLd =
           sectionKicker && <p class="kicker">{sectionKicker}</p>
         )
       }
-      <h1 id="article-title" class="article__title">{title}</h1>
+      <h1
+        id="article-title"
+        class="article__title"
+        data-pagefind-meta="title"
+        data-pagefind-index-attrs="data-tags"
+        data-tags={tags.join(' ')}
+      >
+        {title}
+      </h1>
       {
         isRecordPost && (
-          <p class="meta article__dates">
+          <p class="meta article__dates" data-pagefind-ignore>
             <FormattedDate date={pubDate} />
             {updatedDate && (
               <span class="article__updated">
@@ -219,11 +231,15 @@ const pageJsonLd =
 
   .article__breadcrumb {
     display: flex;
-    gap: 0.6em;
+    align-items: center;
+    gap: 0.9em;
     margin: 0;
   }
 
   .article__breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
     color: var(--muted);
     text-decoration: underline;
     text-decoration-color: var(--line-strong);
@@ -240,7 +256,7 @@ const pageJsonLd =
   }
 
   .article__title {
-    margin: 35px 0;
+    margin: 24px 0 35px;
     font-size: clamp(2.1rem, 4vw, 3.6rem);
     line-height: 1.5;
     letter-spacing: -0.04em;
@@ -276,10 +292,10 @@ const pageJsonLd =
 
   /* Rendered Markdown */
   .post-content :global(.article-body) {
-    font-size: 17px;
+    font-size: 1.0625rem;
     line-height: 2.1;
     word-break: keep-all;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
 
   .post-content :global(.article-body > :first-child) {
@@ -380,6 +396,10 @@ const pageJsonLd =
     overflow-wrap: anywhere;
   }
 
+  .post-content :global(.article-body :is(h2, h3, h4)[id]) {
+    scroll-margin-top: 1.5rem;
+  }
+
   .post-content :global(.article-body pre) {
     margin: 2rem 0 2.5rem;
     overflow-x: auto;
@@ -476,12 +496,22 @@ const pageJsonLd =
   }
 
   @media (max-width: 700px) {
+    .article__header {
+      padding: 44px 0 36px;
+    }
+
     .article__title {
-      font-size: 2.1rem;
+      margin: 20px 0;
+      font-size: clamp(1.85rem, 8.6vw, 2.1rem);
+      line-height: 1.42;
+    }
+
+    .post-content {
+      padding-top: 36px;
     }
 
     .post-content :global(.article-body) {
-      font-size: 16px;
+      font-size: 1rem;
       line-height: 2;
     }
 

@@ -1,6 +1,8 @@
 import { glob } from 'astro/loaders';
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
+import { categoryList } from './data/categories';
+import { seriesList } from './data/series';
 
 const blog = defineCollection({
   // Load Markdown and MDX files in the `src/content/blog/` directory.
@@ -17,8 +19,8 @@ const blog = defineCollection({
       heroImageAlt: z.string().optional(),
       lang: z.enum(['ko', 'en']).optional(),
       tags: z.array(z.string()).default([]),
-      category: z.enum(['tech', 'life', 'thought', 'project', 'cats']).default('thought'),
-      series: z.string().optional(),
+      category: z.enum(categoryList.map(({ slug }) => slug)).default('thought'),
+      series: z.enum(seriesList.map(({ slug }) => slug)).optional(),
       seriesOrder: z.number().int().positive().optional(),
       recordType: z
         .enum(['debug-log', 'experiment', 'system-note', 'essay', 'project-log', 'observation'])

@@ -19,7 +19,7 @@ const tagLinks = tags
   .filter((entry): entry is { label: string; slug: string } => Boolean(entry.slug));
 ---
 
-<div class="post-meta" aria-label="글 정보">
+<nav class="post-meta" lang="ko" aria-label="글 정보">
   <ul class="post-meta__list">
     <li>
       <span class="post-meta__label">분류</span>
@@ -57,7 +57,7 @@ const tagLinks = tags
       )
     }
   </ul>
-</div>
+</nav>
 
 <style>
   .post-meta {
@@ -74,8 +74,8 @@ const tagLinks = tags
 
   .post-meta__list li {
     display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    gap: 1rem;
+    grid-template-columns: min(4.5rem, 22%) minmax(0, 1fr);
+    gap: 0.75rem;
     align-items: baseline;
   }
 
@@ -88,6 +88,11 @@ const tagLinks = tags
 
   .post-meta__pill,
   .post-meta__tag {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 2rem;
+    max-width: 100%;
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: var(--label-md);
@@ -98,11 +103,22 @@ const tagLinks = tags
   .post-meta__pill:hover,
   .post-meta__tag:hover {
     color: var(--fg-strong);
+    text-decoration: underline;
   }
 
   .post-meta__tag-list {
     display: flex;
     gap: 0.25rem 1rem;
     flex-wrap: wrap;
+  }
+
+  @media (max-width: 700px) {
+    .post-meta {
+      margin-top: 1.25rem;
+    }
+
+    .post-meta__list {
+      gap: 0.15rem;
+    }
   }
 </style>

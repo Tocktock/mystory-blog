@@ -19,7 +19,8 @@ const arrow = direction === 'back' ? '←' : '↗';
   .text-link {
     display: inline-flex;
     gap: 0.6em;
-    align-items: baseline;
+    min-height: 44px;
+    align-items: center;
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: var(--label-sm);
@@ -28,7 +29,17 @@ const arrow = direction === 'back' ? '←' : '↗';
     text-decoration: none;
   }
 
-  .text-link:hover {
+  .text-link:hover,
+  .text-link:focus-visible {
     color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+  }
+
+  @media (max-width: 700px) {
+    :global(.hero-links) .text-link {
+      gap: 0.3em;
+      letter-spacing: 0.02em;
+    }
   }
 </style>

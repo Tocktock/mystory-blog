@@ -22,21 +22,22 @@ export const toTagSlug = (label: string) => {
   return sanitized;
 };
 
-const fallbackLabelFromSlug = (slug: string) =>
-  slug
+// Use the same topic fallback on older posts and in the tag directory.
+export function postTags(id: string, tags: string[]) {
+  if (tags.length) return tags;
+  const topic = id.split('/')[0] ?? 'untagged';
+  const label = topic
     .split(/[-_]/g)
     .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
     .join(' ');
+  return [label];
+}
 
 export const collectTags = (posts: CollectionEntry<'blog'>[]): TagEntry[] => {
   const tagMap = new Map<string, { label: string; posts: CollectionEntry<'blog'>[] }>();
 
   for (const post of posts) {
-    const fallbackSource = post.id.split('/')[0] ?? 'untagged';
-    const fallback = fallbackLabelFromSlug(fallbackSource);
-    const labels = post.data.tags.length > 0 ? post.data.tags : [fallback];
-
-    for (const label of labels) {
+    for (const label of postTags(post.id, post.data.tags)) {
       const slug = toTagSlug(label);
       if (!slug) continue;
       const entry = tagMap.get(slug);

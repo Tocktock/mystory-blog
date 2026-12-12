@@ -27,10 +27,12 @@ test('series detail explains the shelf and preserves seriesOrder reading path', 
   await expect(page.locator('.series-detail__shelf')).toContainText('모은 이유');
   await expect(page.locator('.series-detail__shelf')).toContainText('읽고 나면');
 
-  await expect(page.locator('.series-detail__order').nth(0)).toHaveText('01');
-  await expect(page.locator('.series-detail__order').nth(1)).toHaveText('02');
-  await expect(page.locator('.series-detail__order').nth(2)).toHaveText('03');
-  await expect(page.locator('.series-detail__order').nth(3)).toHaveText('04');
+  await expect(page.locator('.series-detail__item .entry__num')).toHaveText([
+    '01',
+    '02',
+    '03',
+    '04',
+  ]);
 
   await expect(page.locator('.series-detail__item h3').nth(0)).toHaveText(
     '회사에서 AI Advisor로 보낸 3개월 회고',

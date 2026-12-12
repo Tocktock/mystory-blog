@@ -1,6 +1,7 @@
 ---
 title: '2. NestJS 블로그 만들기 - CRUD 로 시작하자.'
 pubDate: 2021-01-22T03:27:16.863Z
+updatedDate: 2026-12-12
 description: 'NestJS 블로그 만들기 시리즈 2편입니다. nest cli로 프로젝트를 만들고 nest g res 명령으로 users CRUD 템플릿을 생성해 실행한 뒤, Controller, Service, Module의 역할과 DI를 살펴봅니다.'
 heroImage: '../../../assets/heroes/nestjs-logo.png'
 category: 'tech'
@@ -207,7 +208,7 @@ dto 에 관한 내용과 entities 에 관한 내용은 다음번에 데이터베
 
 그럼 service, controller, module 에 대해서 한번 살펴보죠.
 
-#### 🍔Service
+### 🍔Service
 
 **Service** 파일은 비지니스 로직을 처리하는 파일이라고 했습니다. **UserService** 클래스 안을 살펴 보시면
 create, findAll, findOne, update, remove 함수들이 있습니다.
@@ -222,7 +223,7 @@ Injectable 데코레이터는 다른 클래스에 **constructor** 를 통해 이
 
 Controller 파일을 보면 더 이해가 잘 될겁니다!
 
-#### 🌭Controller
+### 🌭Controller
 
 **Controller** 파일은 **라우팅**을 처리하는 파일입니다.
 일단 UsersController 클래스 안에 constructor 를 보시면. **userService** 의 **타입만 지정**했습니다.
@@ -261,7 +262,7 @@ users 이후 매핑도 지정할 수 있는데요.
 
 정말 쉽다쉽다!!
 
-#### 🥣Module
+### 🥣Module
 
 UsersModule 클래스는 이 users 라는 폴더 안의 **모듈을 관리**하는 클래스입니다.
 이 모듈의 **controllers** 는 UsersController 클래스를 통해 관리하겠다!

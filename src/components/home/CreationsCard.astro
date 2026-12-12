@@ -26,7 +26,7 @@ const featured = creations.find((creation) => creation.featured) ?? creations[0]
             src={featured.image}
             alt=""
             widths={[480, 720, 960]}
-            sizes="(max-width: 860px) 100vw, 46vw"
+            sizes="(max-width: 860px) calc(100vw - 48px), (max-width: 1190px) 48vw, 580px"
             loading="lazy"
             decoding="async"
           />

@@ -3,6 +3,8 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import PageHero from '../components/observatory/PageHero.astro';
 import { SITE_TITLE } from '../consts';
 import { uiCopy } from '../data/uiCopy';
+import TextLink from '../components/observatory/TextLink.astro';
+import { routes } from '../utils/routes';
 import '../styles/search.css';
 ---
 
@@ -13,7 +15,6 @@ import '../styles/search.css';
   mainLabelledBy="search-title"
   noindex
 >
-  <link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />
   <div class="search-page">
     <PageHero
       kicker="SEARCH"
@@ -22,138 +23,175 @@ import '../styles/search.css';
       lede="기억나는 단어를 입력해 보세요. 기술 글부터 일상, 고양이 이야기까지 한 번에 찾아 드려요."
     />
     <div class="shell search-page__body">
-      <div
-        id="search"
-        class="search-page__results"
-        data-zero-results={uiCopy.searchNoResults}
-        data-fallback-title={uiCopy.searchUnavailableTitle}
-        data-fallback-description={uiCopy.searchUnavailableDescription}
-      >
+      <div id="search" class="search-page__results">
+        <form role="search" action={routes.search} method="get">
+          <label class="meta" for="search-term">검색어</label>
+          <div class="search-page__field">
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="10" cy="10" r="7"></circle>
+              <path d="m15 15 6 6"></path>
+            </svg>
+            <input
+              id="search-term"
+              type="search"
+              name="q"
+              placeholder="검색어를 입력하세요"
+              enterkeyhint="search"
+              autocapitalize="none"
+              disabled
+            />
+            <button type="reset" hidden>검색어 지우기</button>
+            <noscript><button type="submit" disabled>검색</button></noscript>
+          </div>
+        </form>
         <noscript>
-          <form class="search-page__noscript-form" action="/search/" method="get" role="search">
-            <label for="fallback-search">검색어</label>
-            <div>
-              <input
-                id="fallback-search"
-                name="q"
-                type="search"
-                placeholder="검색어를 입력하세요"
-              />
-              <button type="submit">검색</button>
-            </div>
-          </form>
-          <p class="search-page__noscript-note">
-            검색하려면 JavaScript가 필요해요. 대신 기록 목록이나 시리즈에서 글을 찾아보세요.
-          </p>
+          <p>검색하려면 JavaScript가 필요해요. 대신 기록 목록이나 시리즈에서 글을 찾아보세요.</p>
         </noscript>
+        <p role="status" class="search-page__status meta" data-empty={uiCopy.searchNoResults}></p>
+        <div class="search-page__fallback" role="alert" hidden>
+          <p>{uiCopy.searchUnavailableTitle}</p>
+          <p>{uiCopy.searchUnavailableDescription}</p>
+        </div>
+        <nav aria-label="다른 방법으로 찾기">
+          <TextLink href={routes.records}>기록 목록</TextLink>
+          <TextLink href={routes.series}>시리즈</TextLink>
+          <TextLink href={routes.tags}>태그</TextLink>
+        </nav>
+        <ol aria-label="검색 결과"></ol>
+        <button type="button" class="search-page__more" hidden>더 보기</button>
       </div>
     </div>
   </div>
+
   <script type="module" is:inline>
-    const SEARCH_QUERY_PARAM = 'q';
-    const SEARCH_INPUT_ID = 'record-room-search-input';
+    const root = document.querySelector('#search');
+    const form = root.querySelector('form');
+    const input = form.elements.q;
+    const clear = form.querySelector('[type="reset"]');
+    const status = root.querySelector('[role="status"]');
+    const fallback = root.querySelector('[role="alert"]');
+    const browse = root.querySelector('nav');
+    const list = root.querySelector('ol');
+    const more = root.querySelector('.search-page__more');
+    const pageSize = 5;
+    let pagefind;
+    let results = [];
+    let timer;
+    let revision = 0;
 
-    const getSearchTermFromURL = () => {
-      const params = new URLSearchParams(window.location.search);
-      return params.get(SEARCH_QUERY_PARAM)?.trim() ?? '';
-    };
+    function showFailure(error) {
+      status.textContent = '';
+      fallback.hidden = false;
+      browse.hidden = false;
+      more.hidden = true;
+      console.warn('Pagefind search unavailable', error);
+    }
 
-    const syncURLToSearchTerm = (term) => {
-      const url = new URL(window.location.href);
-      const normalizedTerm = term.trim();
+    function resultRow(data) {
+      const row = document.createElement('li');
+      if (data.meta.lang) row.lang = data.meta.lang;
+      const link = document.createElement('a');
+      link.href = data.url;
+      link.textContent = data.meta.title;
+      const excerpt = document.createElement('p');
+      // Pagefind escapes the indexed text and adds <mark> tags. Never insert the query as HTML.
+      excerpt.innerHTML = data.excerpt;
+      row.append(link, excerpt);
+      return row;
+    }
 
-      if (normalizedTerm) {
-        url.searchParams.set(SEARCH_QUERY_PARAM, normalizedTerm);
-      } else {
-        url.searchParams.delete(SEARCH_QUERY_PARAM);
-      }
-
-      window.history.replaceState({}, '', url);
-    };
-
-    const ensureVisibleSearchLabel = (container) => {
-      const input = container?.querySelector('.pagefind-ui__search-input');
-      if (!(input instanceof HTMLInputElement)) return;
-
-      if (!input.id) {
-        input.id = SEARCH_INPUT_ID;
-      }
-      input.setAttribute('aria-label', '검색어');
-
-      const form = input.closest('form');
-      if (!form || form.querySelector(`label[for="${input.id}"]`)) return;
-
-      const label = document.createElement('label');
-      label.className = 'search-page__input-label';
-      label.htmlFor = input.id;
-      label.textContent = '검색어';
-      form.insertBefore(label, input);
-    };
-
-    const initSearch = async () => {
+    async function showPage(version) {
+      const start = list.childElementCount;
+      more.disabled = true;
       try {
-        const module = await import('/pagefind/pagefind-ui.js');
-        const PagefindUI = module?.PagefindUI ?? window.PagefindUI;
-        if (typeof PagefindUI !== 'function') {
-          throw new Error('PagefindUI script did not expose the PagefindUI constructor.');
-        }
-        const search = new PagefindUI({
-          element: '#search',
-          bundlePath: '/pagefind/',
-          showImages: false,
-          translations: {
-            placeholder: '검색어를 입력하세요',
-            zero_results:
-              document.querySelector('#search')?.dataset.zeroResults ??
-              '검색 결과가 없어요. 다른 단어로 찾아보세요.',
-            clear_search: '검색어 지우기',
-            load_more: '더 보기',
-            search_label: '글 검색',
-          },
-        });
-
-        const initialTerm = getSearchTermFromURL();
-        if (initialTerm) {
-          search.triggerSearch(initialTerm);
-        }
-
-        const container = document.querySelector('#search');
-        requestAnimationFrame(() => ensureVisibleSearchLabel(container));
-        const searchLabelObserver = new MutationObserver(() => ensureVisibleSearchLabel(container));
-        if (container) {
-          searchLabelObserver.observe(container, { childList: true, subtree: true });
-        }
-        container?.addEventListener('input', (event) => {
-          const input = event.target;
-          if (input instanceof HTMLInputElement && input.matches('.pagefind-ui__search-input')) {
-            syncURLToSearchTerm(input.value);
-          }
-        });
-        container?.addEventListener('click', (event) => {
-          const button = event.target;
-          if (button instanceof HTMLButtonElement && button.matches('.pagefind-ui__search-clear')) {
-            requestAnimationFrame(() => syncURLToSearchTerm(''));
-          }
-        });
+        const batch = await Promise.all(
+          results.slice(start, start + pageSize).map((item) => item.data()),
+        );
+        if (version !== revision) return;
+        list.append(...batch.map(resultRow));
+        more.hidden = list.childElementCount >= results.length;
+        more.disabled = false;
+        browse.hidden = results.length > 0;
+        status.textContent = results.length
+          ? `검색 결과 ${results.length}건`
+          : status.dataset.empty;
+        if (!more.hidden) status.textContent += ` 중 ${list.childElementCount}건 표시`;
+        if (start) list.children[start]?.querySelector('a').focus();
       } catch (error) {
-        const container = document.querySelector('#search');
-        if (container) {
-          const fallback = document.createElement('div');
-          const title = document.createElement('p');
-          const strong = document.createElement('strong');
-          const description = document.createElement('p');
-          fallback.className = 'search-page__fallback';
-          strong.textContent = container.dataset.fallbackTitle ?? '검색을 불러오지 못했어요.';
-          description.textContent =
-            container.dataset.fallbackDescription ?? '잠시 후 다시 시도해 주세요.';
-          title.append(strong);
-          fallback.append(title, description);
-          container.replaceChildren(fallback);
-        }
-        console.warn('Pagefind UI failed to load. Did you run `npm run build`?', error);
+        if (version === revision) showFailure(error);
       }
-    };
+    }
 
-    initSearch();
+    function update(delay = 0) {
+      clearTimeout(timer);
+      // An older query or an in-flight "more" request must not repopulate a cleared list.
+      const version = ++revision;
+      const term = input.value.trim();
+      const url = new URL(location.href);
+      if (term) url.searchParams.set('q', term);
+      else url.searchParams.delete('q');
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
+
+      clear.hidden = !input.value;
+      fallback.hidden = true;
+      more.hidden = true;
+      browse.hidden = Boolean(term);
+      list.replaceChildren();
+      status.textContent = '';
+      if (!term) return;
+
+      timer = setTimeout(async () => {
+        status.textContent = '검색 중…';
+        try {
+          const response = await pagefind.search(term);
+          if (version !== revision) return;
+          if (!response.results.length && !navigator.onLine) {
+            throw new Error('The search index is unavailable offline.');
+          }
+          results = response.results;
+          await showPage(version);
+        } catch (error) {
+          if (version === revision) showFailure(error);
+        }
+      }, delay);
+    }
+
+    input.value = new URLSearchParams(location.search).get('q')?.trim() ?? '';
+    try {
+      pagefind = await import('/pagefind/pagefind.js');
+      input.disabled = false;
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !event.isComposing && input.value) {
+          event.preventDefault();
+          form.reset();
+        }
+      });
+      input.addEventListener('input', (event) => {
+        if (!event.isComposing) update(200);
+      });
+      input.addEventListener('compositionend', () => update(200));
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        update();
+      });
+      form.addEventListener('reset', (event) => {
+        event.preventDefault();
+        input.value = '';
+        update();
+        input.focus();
+      });
+      more.addEventListener('click', () => showPage(revision));
+      update();
+    } catch (error) {
+      showFailure(error);
+    }
   </script>
 </SiteLayout>

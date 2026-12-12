@@ -1,6 +1,7 @@
 ---
 title: '[leetcode][30] Substring with Concatenation of All Words 문제풀기!'
 pubDate: 2021-01-19T14:41:20.091Z
+updatedDate: 2026-12-12
 description: 'LeetCode 30 Substring with Concatenation of All Words를 C++로 풀었다. map으로는 시간 제한을 넘겨 unordered_map으로 바꿔 통과한 과정과 Map과 HashMap의 차이를 정리했다.'
 category: 'tech'
 series: 'algorithms'
@@ -28,7 +29,7 @@ tags:
 단순히 Brute force 기법을 쓴다면 시간제한에 걸리게 된다.
 자료구조 Map을 통해 특정 문자를 logN 시간만에 접근하는 방법을 통해 풀자!
 
-#### 그래서 제가 어떻게 풀었냐면 !!
+### 그래서 제가 어떻게 풀었냐면 !!
 
 
 단어집의 모든 단어를 map 자료구조에 할당하고 
@@ -41,7 +42,7 @@ tags:
 
 뚜둔
 
-#### Map과 HashMap의 차이를 아시나요?
+### Map과 HashMap의 차이를 아시나요?
 
 -   **Map** 자료형은 레드블랙트리 기반으로 되어 있습니다.
     모든 데이터는 정렬되어 저장이 됩니다.

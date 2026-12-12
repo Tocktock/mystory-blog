@@ -7,12 +7,10 @@ interface Props {
   title: string;
   titleId?: string;
   lede?: string;
-  headingLevel?: 1 | 2;
   class?: string;
 }
 
-const { kicker, title, titleId, lede, headingLevel = 1, class: className } = Astro.props as Props;
-const Heading = headingLevel === 1 ? 'h1' : 'h2';
+const { kicker, title, titleId, lede, class: className } = Astro.props as Props;
 const background = await getImage({ src: deepField, width: 1672, format: 'webp', quality: 72 });
 ---
 
@@ -22,8 +20,8 @@ const background = await getImage({ src: deepField, width: 1672, format: 'webp',
 >
   <div class="shell page-hero__inner">
     <slot name="top" />
-    <p class="kicker page-hero__kicker">{kicker}</p>
-    <Heading class="page-hero__title" id={titleId}>{title}</Heading>
+    <p class="kicker page-hero__kicker" data-pagefind-ignore>{kicker}</p>
+    <h1 class="page-hero__title" id={titleId}>{title}</h1>
     {lede && <p class="page-hero__lede">{lede}</p>}
     <slot />
   </div>
@@ -34,7 +32,7 @@ const background = await getImage({ src: deepField, width: 1672, format: 'webp',
     position: relative;
     min-height: 490px;
     margin-top: calc(-1 * var(--header-height));
-    padding: 235px 0 110px;
+    padding: 210px 0 90px;
     isolation: isolate;
   }
 
@@ -57,18 +55,23 @@ const background = await getImage({ src: deepField, width: 1672, format: 'webp',
   }
 
   .page-hero__lede {
-    max-width: 680px;
+    max-width: 39rem;
     margin: 0;
     color: var(--muted);
     font-size: 1rem;
     line-height: 2;
+    text-wrap: balance;
     word-break: keep-all;
   }
 
   @media (max-width: 700px) {
     .page-hero {
-      min-height: 390px;
-      padding: 175px 0 64px;
+      min-height: 0;
+      padding: 128px 0 48px;
+    }
+
+    .page-hero__title {
+      margin-block: 16px;
     }
   }
 </style>

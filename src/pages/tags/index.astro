@@ -71,11 +71,12 @@ const tags = collectTags(posts);
     border-bottom: 1px solid var(--line);
     color: var(--fg);
     text-decoration: none;
-    transition: padding var(--motion-fast) ease;
+    transition: background-color var(--motion-fast) ease;
   }
 
-  .tags-page__list a:hover {
-    padding-left: 0.5rem;
+  .tags-page__list a:hover,
+  .tags-page__list a:focus-visible {
+    background-color: var(--bg-raised);
     color: var(--fg-strong);
   }
 

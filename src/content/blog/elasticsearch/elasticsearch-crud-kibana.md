@@ -1,7 +1,7 @@
 ---
 title: '[🌎elasticsearch] Elasticsearch CRUD 기본사용법 (feat. Kibana)'
 pubDate: 2021-01-13T02:17:55.587Z
-updatedDate: 2026-11-17
+updatedDate: 2026-12-12
 description: 'Kibana Dev Tools 콘솔에서 Elasticsearch 인덱스와 문서를 생성, 조회, 수정, 삭제하는 기본 CRUD 사용법을 실습합니다. Index Pattern을 만들어 Discover 탭에서 결과를 확인하는 방법도 다룹니다.'
 heroImage: '../../../assets/heroes/elasticsearch-overview.png'
 category: 'tech'
@@ -20,7 +20,7 @@ tags:
 
 ---
 
-### ElasticSearch 의 기본 기능 CRUD 기능을 한번 살펴보겠습니다!.
+## ElasticSearch 의 기본 기능 CRUD 기능을 한번 살펴보겠습니다!.
 
 > ElasticSearch 의 search 와 Bulk 기능은 이후 포스트에서 다루겠습니다.
 

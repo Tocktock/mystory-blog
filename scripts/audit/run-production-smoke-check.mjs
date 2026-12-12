@@ -32,8 +32,8 @@ const EXPLICIT_CRITICAL_PATHS = [
   '/rss.xml',
   '/sitemap-index.xml',
   '/og/meta/ai-advisor-writing-partner.png',
-  '/pagefind/pagefind-ui.js',
-  '/pagefind/pagefind-ui.css',
+  '/pagefind/pagefind.js',
+  '/pagefind/pagefind-entry.json',
 ];
 
 function normalizeBaseUrl(rawBaseUrl) {
@@ -173,7 +173,7 @@ function uniqueByHref(references) {
 
 function summarizeGiscus(recordHtml) {
   const hasScript = recordHtml.includes('https://giscus.app/client.js');
-  const hasPlaceholder = recordHtml.includes('Giscus comments are not configured yet');
+  const hasPlaceholder = recordHtml.includes('class="comments__placeholder"');
 
   return {
     configuredScriptPresent: hasScript,

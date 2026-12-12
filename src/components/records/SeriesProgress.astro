@@ -30,7 +30,12 @@ const nextPost =
 
 {
   seriesEntry && sortedPosts.length > 0 && (
-    <section class="series-progress" aria-labelledby="series-progress-title">
+    <section
+      class="series-progress"
+      lang="ko"
+      aria-labelledby="series-progress-title"
+      data-pagefind-ignore
+    >
       <header class="series-progress__header">
         <div class="series-progress__heading">
           <p class="kicker series-progress__eyebrow">SERIES</p>
@@ -111,9 +116,14 @@ const nextPost =
 
   .series-progress__header {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .series-progress__heading {
+    flex: 1 1 12rem;
   }
 
   .series-progress__heading h2 {
@@ -209,6 +219,7 @@ const nextPost =
 
   .series-progress__content {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 1rem;
     align-items: baseline;

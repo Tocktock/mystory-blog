@@ -48,14 +48,14 @@ const observationPosts = (await getCollection('blog'))
   lang="ko"
   mainLabelledBy="manyang-gureum-title"
 >
-  <div class="manyang-page">
+  <div class="manyang-page" data-pagefind-body>
     <PageHero
       kicker="PERSONAL / MANYANG & GUREUM"
       title="만냥구름"
       titleId="manyang-gureum-title"
       lede="같이 사는 고양이 만냥이와 구름이예요. 귀여운 사진도 모으고, 둘을 돌보면서 알게 된 것들도 적어 둬요."
     >
-      <nav class="manyang-hero__actions" aria-label="만냥구름 페이지 섹션 이동">
+      <nav class="hero-links" aria-label="만냥구름 페이지 섹션 이동" data-pagefind-ignore>
         <TextLink href="#cat-profiles">둘 소개 보기</TextLink>
         <TextLink href="#cat-gallery">사진첩 보기</TextLink>
         <TextLink href="#cat-notes">관찰일지 보기</TextLink>
@@ -81,7 +81,8 @@ const observationPosts = (await getCollection('blog'))
                 <Image
                   src={featuredPhoto.image}
                   alt={featuredPhoto.alt}
-                  widths={[420, 640, 820, 960]}
+                  width={960}
+                  widths={[320, 480, 640, 820, 960]}
                   sizes="(max-width: 860px) calc(100vw - 48px), 460px"
                   loading="eager"
                   decoding="async"
@@ -155,13 +156,6 @@ const observationPosts = (await getCollection('blog'))
 </SiteLayout>
 
 <style>
-  .manyang-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 2rem;
-    margin-top: 2.25rem;
-  }
-
   .manyang-page__body {
     display: grid;
     gap: clamp(100px, 12vw, 160px);

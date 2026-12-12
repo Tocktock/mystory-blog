@@ -1,6 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { LinkChecker } from 'linkinator';
+import { Agent, setGlobalDispatcher } from 'undici';
 
 const REPORT_PATH = resolve(process.cwd(), '.reports/linkinator/report.json');
 const LINKS_TO_SKIP = [
@@ -10,11 +11,10 @@ const LINKS_TO_SKIP = [
 ];
 
 async function run() {
-  const checker = new LinkChecker({
-    concurrency: 50,
-    retryErrors: true,
-    silent: true,
-  });
+  // Linkinator starts recursive fetches before they enter its queue. Bound the
+  // connections to the local preview server in this audit process instead.
+  setGlobalDispatcher(new Agent({ connections: 8 }));
+  const checker = new LinkChecker();
 
   const result = await checker.check({
     path: 'http://127.0.0.1:4321',
@@ -37,7 +37,7 @@ async function run() {
   }
 }
 
-run().catch((error) => {
+await run().catch((error) => {
   console.error('[audit] Link check failed:', error);
   process.exitCode = 1;
 });

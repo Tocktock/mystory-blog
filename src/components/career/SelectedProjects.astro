@@ -43,11 +43,11 @@ import { selectedProjects } from '../../data/selectedProjects';
     border-bottom: 1px solid var(--line);
     color: inherit;
     text-decoration: none;
-    transition: padding var(--motion-fast) ease;
+    transition: background-color var(--motion-fast) ease;
   }
 
-  .selected-projects__list :global(.selected-projects__item:hover) {
-    padding-left: 13px;
+  .selected-projects__list :global(.selected-projects__item:is(:hover, :focus-visible)) {
+    background-color: var(--bg-raised);
   }
 
   .selected-projects__text strong {
@@ -75,10 +75,6 @@ import { selectedProjects } from '../../data/selectedProjects';
       grid-template-columns: minmax(0, 1fr);
       gap: 8px;
       padding: 24px 0;
-    }
-
-    .selected-projects__list :global(.selected-projects__item:hover) {
-      padding-left: 0;
     }
   }
 </style>

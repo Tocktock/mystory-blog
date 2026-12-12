@@ -1,6 +1,7 @@
 ---
 title: '[프로그래머스✈][연습문제] 섬 연결하기 풀이'
 pubDate: 2021-01-13T09:55:13.730Z
+updatedDate: 2026-12-12
 description: '프로그래머스 섬 연결하기 문제를 최소신장트리(MST)로 보고 크루스칼 알고리즘으로 풀었다. 간선을 비용순으로 정렬하고, 섬마다 그룹 대표를 두어 사이클이 생기는지 판단하는 JavaScript 풀이를 정리했다.'
 category: 'tech'
 series: 'algorithms'
@@ -21,7 +22,7 @@ tags:
 
 뭐? 어디서 본 거 같은데 ??
 
-#### 최소신장트리(MST) !!
+### 최소신장트리(MST) !!
 
 > 자세한 문제 설명과 제한 사항은 프로그래머스 홈페이지 참고. [문제풀러가기](https://programmers.co.kr/learn/courses/30/lessons/42861)
 
