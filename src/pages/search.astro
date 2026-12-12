@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import PageHero from '../components/observatory/PageHero.astro';
 import { SITE_TITLE } from '../consts';
@@ -9,6 +10,12 @@ import '../styles/search.css';
 
 // Search terms can contain characters that don't appear in the published pages.
 import searchFonts from '@fontsource/noto-serif-kr/400.css?url';
+
+// Separate Korean particles from product names such as "pgloader로".
+const posts = await getCollection('blog');
+const titleWords = new Set(
+  posts.flatMap(({ data }) => data.title.toLowerCase().match(/[a-z0-9]{3,}|[가-힣]{3,}/g) ?? []),
+);
 ---
 
 <SiteLayout
@@ -18,6 +25,7 @@ import searchFonts from '@fontsource/noto-serif-kr/400.css?url';
   mainLabelledBy="search-title"
   noindex
 >
+  <link slot="head" rel="modulepreload" href="/pagefind/pagefind.js" />
   <div class="search-page">
     <PageHero
       kicker="SEARCH"
@@ -65,6 +73,7 @@ import searchFonts from '@fontsource/noto-serif-kr/400.css?url';
         </div>
         <nav aria-label="다른 방법으로 찾기">
           <button type="button" data-retry hidden>다시 시도</button>
+          <button type="button" data-words={[...titleWords].join(' ')} hidden></button>
           <TextLink href={routes.records}>기록 목록</TextLink>
           <TextLink href={routes.series}>시리즈</TextLink>
           <TextLink href={routes.tags}>태그</TextLink>
@@ -85,12 +94,14 @@ import searchFonts from '@fontsource/noto-serif-kr/400.css?url';
     const fallback = root.querySelector('[role="alert"]');
     const browse = root.querySelector('nav');
     const retry = browse.querySelector('[data-retry]');
+    const suggestion = browse.querySelector('[data-words]');
     const list = root.querySelector('ol');
     const more = root.querySelector('.search-page__more');
     const moreLabel = more.textContent;
     const fonts = root.querySelector('template');
     const pageSize = 5;
     let pagefind;
+    let client;
     let results;
     let timer;
     let revision = 0;
@@ -109,7 +120,8 @@ import searchFonts from '@fontsource/noto-serif-kr/400.css?url';
 
     function showFailure(error) {
       // A failed initialization or stalled download can persist for this instance.
-      pagefind?.destroy();
+      client?.destroy();
+      client = null;
       results = null;
       console.warn('Pagefind search unavailable', error);
       if (list.childElementCount) {
@@ -132,6 +144,24 @@ import searchFonts from '@fontsource/noto-serif-kr/400.css?url';
       update();
     });
 
+    function suggest(term) {
+      const words = term.toLowerCase().split(/\s+/);
+      if (words.length < 2) return;
+      const titles = new Set(suggestion.dataset.words.split(' '));
+      const options = [words.join(''), ...words.sort((a, b) => b.length - a.length)];
+      const match = options.find((word) => titles.has(word));
+      if (!match) return;
+      suggestion.value = match;
+      suggestion.textContent = `“${match}” 검색하기`;
+      suggestion.hidden = false;
+    }
+
+    suggestion.addEventListener('click', () => {
+      input.value = suggestion.value;
+      input.focus();
+      update();
+    });
+
     function resultRow(data) {
       const row = document.createElement('li');
       if (data.meta.lang) row.lang = data.meta.lang;
@@ -145,6 +175,18 @@ import searchFonts from '@fontsource/noto-serif-kr/400.css?url';
       return row;
     }
 
+    async function search(term, version) {
+      client ??= pagefind.createInstance();
+      const current = client;
+      try {
+        return await current.search(term);
+      } catch (error) {
+        // Pagefind caches successful chunks. Retry only the failed downloads once.
+        if (version !== revision || current !== client) throw error;
+        return current.search(term);
+      }
+    }
+
     async function showPage(version, term) {
       const start = list.childElementCount;
       const fresh = !results;
@@ -152,13 +194,9 @@ import searchFonts from '@fontsource/noto-serif-kr/400.css?url';
       if (start) more.textContent = '불러오는 중…';
       try {
         if (fresh) {
-          // Pagefind treats a missing index chunk as no matches. Preload once so
-          // search reuses successful chunks and retries only failed downloads.
-          await withTimeout(pagefind.preload(term));
+          const response = await withTimeout(search(term, version));
           if (version !== revision) return;
-          const response = await withTimeout(pagefind.search(term));
-          if (version !== revision) return;
-          if (!response.results.length && (!navigator.onLine || start)) {
+          if (!response.results.length && start) {
             throw new Error('The search index is unavailable.');
           }
           results = response.results;
@@ -174,7 +212,7 @@ import searchFonts from '@fontsource/noto-serif-kr/400.css?url';
         more.disabled = false;
         more.textContent = moreLabel;
         browse.hidden = results.length > 0;
-        retry.hidden = results.length > 0;
+        if (!results.length) suggest(term);
         status.textContent = results.length
           ? `검색 결과 ${results.length}건`
           : status.dataset.empty;
@@ -198,6 +236,7 @@ import searchFonts from '@fontsource/noto-serif-kr/400.css?url';
       clear.hidden = !input.value;
       fallback.hidden = true;
       retry.hidden = true;
+      suggestion.hidden = true;
       more.hidden = true;
       browse.hidden = Boolean(term);
       results = null;

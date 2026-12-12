@@ -35,6 +35,7 @@
   background: transparent;
   color: var(--fg-strong);
   font-size: clamp(1.125rem, 2.6vw, 1.75rem);
+  text-overflow: ellipsis;
 }
 
 .search-page__field input::placeholder {
@@ -84,6 +85,13 @@
   flex-wrap: wrap;
   gap: 0 1.75rem;
   margin-top: 1rem;
+}
+
+.search-page__results nav button {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+  overflow-wrap: anywhere;
 }
 
 .search-page__results ol {
@@ -142,6 +150,11 @@
 }
 
 @media (max-width: 700px) {
+  .search-page__results nav button {
+    flex-basis: 100%;
+    text-align: left;
+  }
+
   .search-page__results li {
     padding: 1.375rem 0;
   }

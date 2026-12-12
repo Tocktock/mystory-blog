@@ -3,10 +3,9 @@ import { expect, test } from '@playwright/test';
 test('record hero images expose contextual alt text', async ({ page }) => {
   await page.goto('/records/kubernetes-on-mac/k3s-with-multipass/');
 
-  await expect(page.locator('.hero-image img')).toHaveAttribute(
-    'alt',
-    '맥에서 쿠버네티스 k3s 환경설정하기 대표 이미지',
-  );
+  const title = await page.getByRole('heading', { level: 1 }).innerText();
+  expect(title).toContain('K3s');
+  await expect(page.locator('.hero-image img')).toHaveAttribute('alt', `${title} 대표 이미지`);
 });
 
 test('record pages show contextual hero alt text or no hero image at all', async ({ page }) => {

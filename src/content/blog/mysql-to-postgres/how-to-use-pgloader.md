@@ -1,7 +1,7 @@
 ---
-title: 'pgloader 를 사용하여 mysql 디비 postgres 로 마이그레이션하기'
+title: 'pgloader로 MySQL에서 PostgreSQL로 마이그레이션하기'
 pubDate: 2022-07-31
-description: 'pgloader 를 사용하면 mysql 디비를 postgres 로 손쉽게 옮길 수 있다.'
+description: 'pgloader로 MySQL을 PostgreSQL로 옮기며 쓴 command.load 설정과 타입 변환 규칙, 메모리와 PostGIS 오류 해결 과정을 정리했습니다.'
 heroImage: "../../../assets/heroes/mysql2pg-pgloader.png"
 category: 'tech'
 series: 'mysql-to-postgres'

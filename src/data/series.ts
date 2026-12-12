@@ -147,11 +147,13 @@ export const series = {
   'record-room-making': {
     slug: 'record-room-making',
     title: '기록실을 만드는 기록',
-    description: '이 블로그와 기록 시스템을 만들며 배운 것들',
+    description:
+      'Next.js로 만든 예전 블로그에서 MDX 파일 한 편이 웹페이지가 되기까지의 과정을 따라가요.',
     category: 'project',
-    purpose: '이 블로그를 직접 만들고 고치면서 내린 결정들을 적었어요.',
+    purpose: '처음 블로그를 만들고 나니 내가 쓴 글을 어디에 저장하고 어떻게 불러오는지 궁금했어요.',
     status: 'active',
-    readingPromise: '글을 쓰는 이 공간을 어떻게 만들고 바꿔 왔는지 볼 수 있어요.',
+    readingPromise:
+      '글을 모아 둔 폴더에서 출발해 Next.js가 글마다 주소를 만들고 본문을 읽어 오는 코드를 살펴봐요.',
   },
   'solve-again': {
     slug: 'solve-again',

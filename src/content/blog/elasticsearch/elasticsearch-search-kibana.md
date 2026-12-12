@@ -1,7 +1,8 @@
 ---
-title: '[🌎elasticsearch] Elasticsearch search 기본사용법 (feat. Kibana)'
+title: '[🌎elasticsearch] Kibana에서 배우는 _search와 match 사용법'
 pubDate: 2021-01-13T08:57:23.946Z
-description: 'Kibana DevTools에서 Elasticsearch 전문검색(Full Text Search)의 기본 사용법을 실습합니다. bulk로 예제 데이터를 넣고 URI 검색, match, match_all 쿼리로 hits와 _score를 확인합니다.'
+updatedDate: 2026-12-12
+description: 'Kibana Dev Tools에서 문서 네 개를 넣고 Elasticsearch로 dog를 검색합니다. URI 검색과 match를 써 보고 hits와 _score를 읽어 봅니다.'
 heroImage: '../../../assets/heroes/elasticsearch-overview.png'
 category: 'tech'
 series: 'elasticsearch'
@@ -34,12 +35,14 @@ tags:
 
 ## 😂 일단 해보자!
 
-먼저 이전에 배운 bulk 키워드를 통해 검색할 데이터를 먼저 생성합시다!!
+먼저 지난번에 배운 [bulk](/records/elasticsearch/elasticsearch-bulk-kibana/)로 검색할 문서 네 개를 넣어 봅시다!
+아래 예제는 Elasticsearch 7.17 기준입니다. 이미 `test` 인덱스를 쓰고 있다면 같은 ID의 문서를 덮어쓸 수 있으니, 실습용으로 비어 있는 인덱스를 사용해 주세요.
+
 copy copy~
 
 ```http
-POST _bulk
-{ "index" : { "_index*" : "test", "_id" : "1" } }
+POST _bulk?refresh=wait_for
+{ "index" : { "_index" : "test", "_id" : "1" } }
 { "field1" : "i love my cute cat" }
 { "index" : { "_index" : "test", "_id" : "2" } }
 { "field1" : "my dog is so big" }
@@ -49,7 +52,7 @@ POST _bulk
 { "field1" : "my girl friend is cute" }
 ```
 
-제일 먼저 간단한 검색인 URI 검색부터!
+`refresh=wait_for`를 붙였으니 요청이 끝나면 바로 검색할 수 있어요. 그럼 간단한 URI 검색부터!
 
 ```http
 GET test/_search?q=dog
@@ -88,13 +91,14 @@ GET test/_search?q=dog
 }
 ```
 
-**"hits"** 필드를 주목합시다. 만약 해당 검색에서 아무런 결과가 없다면 이 필드안에는 아무 값이 없습니다.
-**"hits"** 필드 안에 내용을 잘 보시면 **\_score** 항목이 있습니다. 위에서 검색한 키워드인 "dog" 와 얼마나 상관관계가 있는지에 대한 점수 입니다. 정말 유용한 지표죠?
+`hits.total.value`가 1이네요. `hits.hits` 배열을 보면 "my dog is so big"이 들어 있는 2번 문서가 나옵니다. 검색 결과가 없을 때는 이 배열이 비어 있어요.
+
+문서 안의 **\_score**는 검색어 "dog"와 얼마나 관련이 있는지를 나타내는 점수입니다. 정말 유용한 지표죠?
 
 URI 검색은
 
 ```http
-GET <index>/_search=?q=<value>
+GET <index>/_search?q=<value>
 ```
 
 와 같은 형태의 검색을 말합니다. Request Body 에 옵션을 붙여서 더 자세한 검색이 가능합니다.
@@ -105,16 +109,16 @@ GET test/_search
 {
     "query": {
         "match": {
-        "field1": "dog"
+            "field1": "dog"
         }
     }
 }
 ```
 
-만약 특정 인덱스의 모든 document 를 검색하고 싶다면 다음과 같이 해주세요!.
+처음에 넣은 문서 네 개를 모두 보고 싶다면 `match_all`로 검색해 보세요!
 
 ```http
-GET my_index/_search
+GET test/_search
 {
     "query":{
         "match_all":{ }
