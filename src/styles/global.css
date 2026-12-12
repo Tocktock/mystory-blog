@@ -63,17 +63,16 @@ html {
 body {
   display: flex;
   min-height: 100dvh;
-  min-width: 320px;
   flex-direction: column;
   margin: 0;
   padding: 0;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-serif);
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.85;
   text-align: left;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -159,7 +158,7 @@ button {
 
 input,
 textarea {
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 textarea {
@@ -247,6 +246,20 @@ summary:focus-visible,
   padding-inline: var(--gutter);
 }
 
+/* The same three actions sit over the star field on the home and gallery pages. */
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 700px) {
+  .hero-links {
+    column-gap: 0.875rem;
+  }
+}
+
 .kicker {
   margin: 0;
   color: var(--muted);
@@ -291,10 +304,8 @@ summary:focus-visible,
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
+    animation: none !important;
   }
 }
 

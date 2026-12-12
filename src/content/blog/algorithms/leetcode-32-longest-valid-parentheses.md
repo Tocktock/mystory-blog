@@ -1,6 +1,7 @@
 ---
 title: '[leetcode][32] Longest Valid Parentheses 문제풀기'
 pubDate: 2021-01-20T14:13:42.177Z
+updatedDate: 2026-12-12
 description: 'LeetCode 32 Longest Valid Parentheses의 가장 긴 유효 괄호 길이를 Dynamic Programming으로 구했다. 유효한 '')''마다 직전 길이에 2와 앞 유효 구간 길이를 더해 가는 JavaScript 풀이를 정리했다.'
 category: 'tech'
 series: 'algorithms'
@@ -38,7 +39,7 @@ tags:
 
 이 문제는 문자열 전체가 유효한지 아닌지가 아니라 부분집합중 유효한 길이의 최대를 구하는 것이다!
 
-#### 그래서 제가 어떻게 풀었냐면 !!
+### 그래서 제가 어떻게 풀었냐면 !!
 
 이 문제의 해결법은 Dynamic Programming, Brute Force, Stack 등 여러 방법이 있다.
 

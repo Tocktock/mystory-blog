@@ -1,5 +1,8 @@
 import type { CollectionEntry } from 'astro:content';
 
+export const countPublishedSeries = (posts: CollectionEntry<'blog'>[]) =>
+  new Set(posts.map((post) => post.data.series).filter(Boolean)).size;
+
 export const sortSeriesPosts = (a: CollectionEntry<'blog'>, b: CollectionEntry<'blog'>) => {
   const aOrder = a.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
   const bOrder = b.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;

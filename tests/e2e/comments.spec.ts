@@ -16,12 +16,14 @@ test('giscus discussion widget renders on record posts', async ({ page }) => {
   const commentsSection = page.locator('section#comments');
   await expect(commentsSection).toBeVisible();
 
-  const giscusFrame = commentsSection.locator('iframe.giscus-frame');
-  try {
-    await giscusFrame.first().waitFor({ state: 'visible', timeout: 20_000 });
-    await expect(giscusFrame.first()).toBeVisible();
-  } catch {
+  if (await commentsSection.locator('script[src="https://giscus.app/client.js"]').count()) {
+    await commentsSection.scrollIntoViewIfNeeded();
+    await expect(commentsSection.locator('iframe.giscus-frame')).toBeVisible({ timeout: 20_000 });
+  } else {
     const placeholder = commentsSection.locator('.comments__placeholder');
-    await expect(placeholder).toContainText('Giscus comments are not configured yet');
+    await expect(placeholder).toBeVisible();
+    await expect(placeholder).toHaveText(
+      /지금은 댓글을 이용할 수 없어요|Comments are currently unavailable/,
+    );
   }
 });

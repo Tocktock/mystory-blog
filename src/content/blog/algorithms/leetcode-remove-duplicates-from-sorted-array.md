@@ -1,6 +1,7 @@
 ---
 title: '[📣top interview question] Remove Duplicates from Sorted Array Solution 문제풀기!'
 pubDate: 2021-01-18T06:34:58.505Z
+updatedDate: 2026-12-12
 description: 'LeetCode top interview question의 Remove Duplicates from Sorted Array 풀이입니다. 새 배열 없이 입력 배열 안에서 두 인덱스로 중복 없는 값을 앞으로 채우는 방법을 정리합니다.'
 category: 'tech'
 series: 'algorithms'
@@ -39,7 +40,7 @@ tags:
         print(nums[i]);
     }
 
-#### 그래서 제가 어떻게 풀었냐면 !!
+### 그래서 제가 어떻게 풀었냐면 !!
 
 들어오는 인풋 배열에서 모든 것을 해결했습니다.!
 

@@ -45,7 +45,10 @@ const recordTypeSummary = Array.from(recordTypeCounts.entries());
 
       <div class="records-page__summary">
         <p class="kicker">{posts.length} POSTS</p>
-        <TextLink class="records-page__tags-link" href={routes.tags}>태그로 찾기</TextLink>
+        <nav class="records-page__browse" aria-label="글 찾기">
+          <TextLink href={routes.search}>검색</TextLink>
+          <TextLink href={routes.tags}>태그로 찾기</TextLink>
+        </nav>
         {
           recordTypeSummary.length > 0 && (
             <aside class="records-page__types" aria-label="글 종류">
@@ -89,6 +92,12 @@ const recordTypeSummary = Array.from(recordTypeCounts.entries());
     gap: 1rem;
   }
 
+  .records-page__browse {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+
   .records-page__types p,
   .records-page__types ul {
     margin: 0;
@@ -96,6 +105,7 @@ const recordTypeSummary = Array.from(recordTypeCounts.entries());
 
   .records-page__types ul {
     display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
     padding: 0;
     list-style: none;
@@ -103,6 +113,6 @@ const recordTypeSummary = Array.from(recordTypeCounts.entries());
 
   .records-page__types strong {
     color: var(--fg);
-    font-weight: 500;
+    font-weight: 400;
   }
 </style>

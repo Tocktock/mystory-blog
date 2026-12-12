@@ -31,7 +31,7 @@ const { recordCount, seriesCount, latestRecordTitle, latestRecordHref, latestRec
   />
 
   <div class="home-hero__layout">
-    <div class="home-hero__copy">
+    <div class="home-hero__copy" data-pagefind-body>
       <p class="kicker">THE MIDNIGHT OBSERVATORY</p>
       <h1 id="home-hero-title">지용의 기록실</h1>
       <p class="home-hero__tagline">백엔드 개발자 지용의 블로그예요.</p>
@@ -39,7 +39,7 @@ const { recordCount, seriesCount, latestRecordTitle, latestRecordHref, latestRec
         회사에서 백엔드를 만들며 배운 것, AI와 Agent로 이것저것 만들어 본 이야기, 그리고 고양이
         만냥이와 구름이의 일상을 적어요.
       </p>
-      <nav class="home-hero__links" aria-label="홈 주요 이동">
+      <nav class="hero-links" aria-label="홈 주요 이동" data-pagefind-ignore>
         <TextLink href={routes.records}>기록 보기</TextLink>
         <TextLink href={routes.series}>시리즈 보기</TextLink>
         <TextLink href={routes.manyangGureum}>만냥구름 만나기</TextLink>
@@ -128,7 +128,7 @@ const { recordCount, seriesCount, latestRecordTitle, latestRecordHref, latestRec
   .home-hero__copy h1 {
     margin: 28px 0 16px;
     font-size: clamp(2.6rem, 4.7vw, 4.5rem);
-    letter-spacing: -0.055em;
+    letter-spacing: -0.04em;
   }
 
   .home-hero__tagline {
@@ -146,13 +146,6 @@ const { recordCount, seriesCount, latestRecordTitle, latestRecordHref, latestRec
     word-break: keep-all;
   }
 
-  .home-hero__links {
-    display: flex;
-    gap: 0.75rem 2rem;
-    flex-wrap: wrap;
-    margin-top: 2.25rem;
-  }
-
   .home-hero__desk {
     padding-top: 1rem;
     border-top: 1px solid var(--line-strong);
@@ -165,6 +158,7 @@ const { recordCount, seriesCount, latestRecordTitle, latestRecordHref, latestRec
     font-family: var(--font-mono);
     font-size: var(--label-sm);
     letter-spacing: 0.04em;
+    line-height: 2;
   }
 
   .home-hero__desk dl {
@@ -173,7 +167,7 @@ const { recordCount, seriesCount, latestRecordTitle, latestRecordHref, latestRec
 
   .home-hero__stat {
     display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
+    grid-template-columns: min(7.5rem, 30%) minmax(0, 1fr);
     gap: 0.75rem;
     align-items: baseline;
     padding: 0.6rem 0;
@@ -185,6 +179,7 @@ const { recordCount, seriesCount, latestRecordTitle, latestRecordHref, latestRec
     color: var(--fg);
     font-size: 0.9rem;
     line-height: 1.6;
+    word-break: keep-all;
   }
 
   .home-hero__desk dd a {
@@ -230,14 +225,16 @@ const { recordCount, seriesCount, latestRecordTitle, latestRecordHref, latestRec
 
     .home-hero :global(.home-hero__image) {
       object-position: 61% top;
+      opacity: 0.76;
     }
 
     .home-hero__layout {
-      padding: 140px 24px 110px;
+      padding: 124px var(--gutter) 94px;
+      gap: 1.75rem;
     }
 
     .home-hero__copy h1 {
-      font-size: 2.6rem;
+      font-size: clamp(2.1rem, 11vw, 2.6rem);
     }
 
     .home-hero__bottom {

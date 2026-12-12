@@ -45,3 +45,16 @@ test('thought legacy record keeps tables readable without empty summary', async 
   await expect(table).toBeVisible();
   await expect(table).toHaveCSS('overflow-x', 'auto');
 });
+
+test('narrow screens keep tags and series progress in view at double text size', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/records/elasticsearch/elasticsearch-bulk-kibana/');
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('.article-body')).toHaveCSS('font-size', '32px');
+  await expect(page.locator('.post-meta__tag').first()).toBeVisible();
+  await expect(page.locator('.series-progress__count')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

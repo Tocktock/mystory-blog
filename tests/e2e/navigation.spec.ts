@@ -21,7 +21,7 @@ test('INDEX menu opens primary navigation and highlights the active page', async
 });
 
 test('closed INDEX menu keeps hidden links out of focus order on mobile', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
 
   const indexButton = page.getByRole('button', { name: 'INDEX' });
@@ -47,6 +47,9 @@ test('closed INDEX menu keeps hidden links out of focus order on mobile', async 
   await expect(recordsLink).toBeVisible();
   await recordsLink.focus();
   await expect(recordsLink).toBeFocused();
+  await page.evaluate(() => document.fonts.ready);
+  const menu = page.getByRole('dialog');
+  expect(await menu.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
 });
 
 test('Escape closes the INDEX menu and returns focus to its button', async ({ page }) => {
@@ -72,6 +75,26 @@ test('site is dark only and offers no theme toggle', async ({ page }) => {
 
   const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(background).toBe('rgb(2, 3, 4)');
+});
+
+test('INDEX starts in the current section and supports reduced-motion keyboard navigation', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/categories/tech/');
+  const toggle = page.getByRole('button', { name: 'INDEX' });
+  await toggle.press('Enter');
+  const menu = page.getByRole('dialog');
+  const records = menu.getByRole('link', { name: '기록', exact: true });
+  await expect(records).toHaveAttribute('aria-current', 'location');
+  await expect(records).toBeFocused();
+  await expect(menu).toHaveCSS('animation-name', 'none');
+  await page.keyboard.press('ArrowUp');
+  await expect(menu.getByRole('link', { name: '검색', exact: true })).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(records).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
 });
 
 test('footer navigation keeps every section reachable', async ({ page }) => {

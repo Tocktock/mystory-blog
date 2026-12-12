@@ -1,7 +1,7 @@
 ---
 title: '[🌎elasticsearch] Elasticsearch 폴더에는 뭐가 있을까??'
 pubDate: 2021-01-14T07:36:45.702Z
-updatedDate: 2026-11-17
+updatedDate: 2026-12-12
 description: 'Elasticsearch 폴더의 bin, config, modules, plugins 구조를 살펴봅니다. elasticsearch.yml의 클러스터, 경로, 네트워크 설정과 jvm.options, log4j2.properties의 역할도 정리합니다.'
 heroImage: '../../../assets/heroes/elasticsearch-overview.png'
 category: 'tech'
@@ -41,7 +41,7 @@ x-pack 부분은 elasticsearch 의 플러그인(보안, 알림, 모니터링, �
 
 ## 📒Config 폴더
 
-#### elasticsearch.yml
+### elasticsearch.yml
 
 이 파일에서 elasticsearch 의 전반적인 환경을 설정할 수 있습니다. 메모장이나 에디터로 켜시면
 
@@ -66,11 +66,11 @@ cluster.name 옆에 #을 지우시고 cluster.name : <원하는 이름> 을 쓰�
 - network 에서는 어떤 ip의 어떤 port 번호로 elasticsearch에 접근 할 지 설정가능합니다.
 - discovery 에서는 elasticsearch 에 얼마나 많은 인스턴스들이 연결 되는지 설정가능합니다.
 
-#### jvm.options
+### jvm.options
 
 이 파일에서는 elasticsearch 에 허용해줄 메모리 크기를 설정해줄 수 있습니다. 기본은 1기가바이트 입니다. 메모리 외의 내용에 대해서는 전문가가 아니면 건들지 맙시다 ...
 
-#### log4j2.properties
+### log4j2.properties
 
 여기는 elasticsearch 의 로그 관련 파일로, log4j2는 java 의 가장 강력한 logging 프레임워크중 하나입니다.
 

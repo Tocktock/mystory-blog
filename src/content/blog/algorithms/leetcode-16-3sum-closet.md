@@ -1,6 +1,7 @@
 ---
 title: '[leetcode][16] 3sum closet 문제풀기!'
 pubDate: 2021-01-15T03:52:09.983Z
+updatedDate: 2026-12-12
 description: 'LeetCode 16 3Sum Closest를 정렬과 투포인터로 풀었다. 세 수의 합과 target의 거리를 비교하며 left, right를 옮겨 O(n^2)에 가장 가까운 합을 찾는 JavaScript 풀이를 정리했다.'
 category: 'tech'
 series: 'algorithms'
@@ -30,7 +31,7 @@ tags:
 저번과 마찬가지로 투포인터 접근법으로 풀었다.
 이전 문제를 풀었다면 별로 어렵지 않을 것이다!
 
-#### 그래서 제가 어떻게 풀었냐면 !!
+### 그래서 제가 어떻게 풀었냐면 !!
 
 저번과 마찬가지로 정렬 후 selected, left, right 숫자를 선정합니다.
 

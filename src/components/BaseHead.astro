@@ -1,12 +1,8 @@
 ---
-// Global styles and self-hosted fonts load here so every page gets them through <BaseHead />.
-// Static weights on purpose: the variable Noto Serif KR was measured on a Vercel preview and its
-// files are ~1.5x larger per glyph range, so pages downloaded more font bytes for little CSS saving.
+// Each static Noto weight has its own large unicode-range stylesheet. Only long-form
+// pages use the heavier weights, so keep those declarations in BlogPost.
 import '@fontsource/noto-serif-kr/400.css';
-import '@fontsource/noto-serif-kr/500.css';
-import '@fontsource/noto-serif-kr/600.css';
 import '@fontsource/dm-mono/400.css';
-import '@fontsource/dm-mono/500.css';
 import '../styles/global.css';
 import { SITE_AUTHOR, SITE_TITLE } from '../consts';
 import { routes } from '../utils/routes';

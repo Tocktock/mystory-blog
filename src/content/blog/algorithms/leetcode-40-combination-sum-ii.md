@@ -1,6 +1,7 @@
 ---
 title: '[leetcode][40] Combination Sum II 문제풀기!'
 pubDate: 2021-01-22T11:57:36.829Z
+updatedDate: 2026-12-12
 description: 'LeetCode 40 Combination Sum II를 DFS로 풀었다. 후보를 정렬한 뒤 같은 숫자로 가는 경로는 한 번만 탐색하게 해서 중복 조합을 막는 방법을 JavaScript 코드와 함께 정리했다.'
 category: 'tech'
 series: 'algorithms'
@@ -29,7 +30,7 @@ tags:
 
 라는 방법이 있지만, 이 방법으로는 이미 풀어봤기 때문에 다른 방법을 찾아봤다!
 
-#### 그래서 제가 어떻게 풀었냐면 !!
+### 그래서 제가 어떻게 풀었냐면 !!
 
 정답에 중복이 되는 이유는 같은 숫자들끼리 아무런 구별 없이 길을 만들어 지나왔기 때문!!
 

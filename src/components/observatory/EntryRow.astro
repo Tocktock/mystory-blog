@@ -4,7 +4,7 @@ import FormattedDate from '../FormattedDate.astro';
 interface Props {
   href: string;
   title: string;
-  index?: number;
+  index?: number | string;
   date?: Date;
   headingLevel?: 2 | 3;
   class?: string;
@@ -21,7 +21,7 @@ const {
   ...attrs
 } = Astro.props as Props;
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
-const number = typeof index === 'number' ? String(index).padStart(3, '0') : undefined;
+const number = typeof index === 'number' ? String(index).padStart(3, '0') : index;
 ---
 
 <li class:list={['entry', className, { 'entry--numbered': number }]} {...attrs}>
@@ -52,17 +52,16 @@ const number = typeof index === 'number' ? String(index).padStart(3, '0') : unde
     align-items: baseline;
     padding: 30px 2px;
     border-bottom: 1px solid var(--line);
-    transition:
-      padding var(--motion-fast) ease,
-      background-color var(--motion-fast) ease;
+    transition: background-color var(--motion-fast) ease;
   }
 
   .entry--numbered {
     grid-template-columns: 70px minmax(0, 1fr) 120px;
   }
 
-  .entry:hover {
-    padding-left: 13px;
+  .entry:hover,
+  .entry:focus-within {
+    background-color: var(--bg-raised);
   }
 
   .entry__num,
@@ -104,7 +103,8 @@ const number = typeof index === 'number' ? String(index).padStart(3, '0') : unde
     content: '';
   }
 
-  .entry:hover .entry__link {
+  .entry:hover .entry__link,
+  .entry__link:focus-visible {
     color: var(--fg-strong);
   }
 
@@ -120,10 +120,6 @@ const number = typeof index === 'number' ? String(index).padStart(3, '0') : unde
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 6px 12px;
       padding: 22px 0;
-    }
-
-    .entry:hover {
-      padding-left: 0;
     }
 
     .entry__num {

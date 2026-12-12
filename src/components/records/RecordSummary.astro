@@ -30,7 +30,7 @@ const items = itemCandidates.filter((item): item is SummaryItem => Boolean(item)
 
 {
   items.length > 0 && (
-    <aside class="record-summary" aria-label="글 요약">
+    <aside class="record-summary" lang="ko" aria-label="글 요약">
       <p class="kicker record-summary__eyebrow">SUMMARY</p>
       <dl class="record-summary__list">
         {items.map((item) => (
@@ -62,7 +62,7 @@ const items = itemCandidates.filter((item): item is SummaryItem => Boolean(item)
 
   .record-summary__list div {
     display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-columns: min(4.5rem, 22%) minmax(0, 1fr);
     gap: 1rem;
     align-items: baseline;
   }

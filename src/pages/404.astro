@@ -14,13 +14,12 @@ const notFoundPhoto = catPhotos.find((photo) => photo.mood === 'nap') ?? catPhot
   title={`페이지를 찾을 수 없어요 | ${SITE_TITLE}`}
   description="주소가 바뀌었거나 없는 페이지예요. 검색하거나 기록 목록에서 다시 찾아보세요."
   lang="ko"
+  noindex
 >
   <div class="not-found-page">
-    <h1 class="sr-only">페이지를 찾을 수 없어요</h1>
     <PageHero
       kicker="404 / NOT FOUND"
       title="페이지를 찾을 수 없어요"
-      headingLevel={2}
       lede="주소가 바뀌었거나 없는 페이지예요. 검색해 보거나 아래 링크로 이동해 주세요."
     >
       <div class="not-found-page__primary">
@@ -35,7 +34,8 @@ const notFoundPhoto = catPhotos.find((photo) => photo.mood === 'nap') ?? catPhot
             <Image
               src={notFoundPhoto.image}
               alt={notFoundPhoto.alt}
-              widths={[320, 480, 640, 920]}
+              width={960}
+              widths={[320, 480, 640, 960]}
               sizes="(max-width: 760px) calc(100vw - 48px), 460px"
               loading="lazy"
               decoding="async"
@@ -106,11 +106,12 @@ const notFoundPhoto = catPhotos.find((photo) => photo.mood === 'nap') ?? catPhot
     justify-content: space-between;
     padding: 30px 2px;
     border-bottom: 1px solid var(--line);
-    transition: padding var(--motion-fast) ease;
+    transition: background-color var(--motion-fast) ease;
   }
 
-  .not-found-page__links li:hover {
-    padding-left: 13px;
+  .not-found-page__links li:hover,
+  .not-found-page__links li:focus-within {
+    background-color: var(--bg-raised);
   }
 
   .not-found-page__links a {
@@ -132,10 +133,6 @@ const notFoundPhoto = catPhotos.find((photo) => photo.mood === 'nap') ?? catPhot
   @media (max-width: 760px) {
     .not-found-page__body {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .not-found-page__links li:hover {
-      padding-left: 2px;
     }
   }
 </style>

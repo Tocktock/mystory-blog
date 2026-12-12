@@ -1,11 +1,21 @@
 ---
 import { buildGiscusConfig, getConfiguredGiscus } from '../utils/giscus';
 
+interface Props {
+  lang?: 'ko' | 'en';
+}
+
+const english = Astro.props.lang === 'en';
 const giscusConfig = buildGiscusConfig(import.meta.env);
 const configuredGiscus = getConfiguredGiscus(giscusConfig);
 ---
 
-<section id="comments" class="comments" aria-label="Post comments">
+<section
+  id="comments"
+  class="comments"
+  aria-label={english ? 'Post comments' : '댓글'}
+  data-pagefind-ignore
+>
   {
     configuredGiscus ? (
       <>
@@ -28,17 +38,18 @@ const configuredGiscus = getConfiguredGiscus(giscusConfig);
           crossorigin="anonymous"
           async
         />
+        <noscript class="comments__noscript">
+          {english
+            ? 'Enable JavaScript to view comments.'
+            : '댓글을 보려면 JavaScript를 켜 주세요.'}
+        </noscript>
       </>
     ) : (
       <p class="comments__placeholder" role="status">
-        Giscus comments are not configured yet. Define the required `PUBLIC_GISCUS_*` environment
-        variables to enable the discussion widget.
+        {english ? 'Comments are currently unavailable.' : '지금은 댓글을 이용할 수 없어요.'}
       </p>
     )
   }
-  <noscript class="comments__noscript">
-    Enable JavaScript to view comments powered by Giscus.
-  </noscript>
 </section>
 
 <style>

@@ -17,8 +17,9 @@ const caption = featuredPhoto?.caption ?? '오늘도 집 어딘가에서 자고 
           <Image
             src={featuredPhoto.image}
             alt={featuredPhoto.alt}
-            widths={[360, 520, 720, 960]}
-            sizes="(max-width: 860px) 100vw, 480px"
+            width={960}
+            widths={[320, 480, 640, 820, 960]}
+            sizes="(max-width: 860px) calc(100vw - 48px), (max-width: 1190px) 44vw, 526px"
             loading="lazy"
             decoding="async"
           />

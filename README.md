@@ -1,108 +1,63 @@
-# Astro Starter Kit: Blog
+# Ji Yong’s Midnight Observatory
+
+[ji-yong.com](https://ji-yong.com) is a static Astro blog with Korean and English posts, reading series, music, and a photo gallery of 만냥이 and 구름이. The site uses Noto Serif KR and DM Mono on a dark star field.
+
+## Local development
+
+Use Node.js 22.12 or newer and run these commands from the project root.
 
 ```sh
-npm create astro@latest -- --template blog
+npm ci
+npm run dev
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/blog)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/blog)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/blog/devcontainer.json)
+The development server normally listens on `http://localhost:4321/`. Stop it before starting the preview or running the browser checks on that port.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+To test search, build the static site and serve the result.
 
-![blog](https://github.com/withastro/astro/assets/2244813/ff10799f-a816-4703-b967-c78997e8323d)
-
-Features:
-
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and OpenGraph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-├── public/
-├── src/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
+```sh
+npm run build
+npm run preview
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+The build generates Open Graph cards, RSS and the sitemap. The postbuild step checks sitemap coverage and creates the Pagefind index. Visit `/search/?q=kubernetes` in the preview to check the results. Rebuild after changing content.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Content and search
 
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
+- Posts in `src/content/blog/<topic>/<slug>.md` or `.mdx` appear at `/records/<topic>/<slug>/`. The path also determines the share image URL.
+- `src/content.config.ts` requires `title`, `description`, and `pubDate`. Body edits use `updatedDate` for the article, structured data, and sitemap.
+- The category and series slugs come from `src/data/categories.ts` and `src/data/series.ts`. Posts without explicit tags use the topic directory for their tag.
+- The default language is Korean. Setting `lang: en` marks the article, structured data, and search result as English.
+- One Pagefind index serves both languages through the Korean search page. `data-pagefind-body` selects original content, including series introductions. Listings and the error page stay out of results. Readers can still browse records, series, and tags if search is unavailable.
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Verification
 
-## 🧞 Commands
+Install Playwright Chromium once with `npx playwright install chromium`. Lighthouse also needs Chrome.
 
-All commands are run from the root of the project, from a terminal:
+| Command | What it checks |
+| --- | --- |
+| `npm run lint` | ESLint for TypeScript and Astro |
+| `npm run format:check` | Prettier formatting |
+| `npm run check` | Astro type and template diagnostics |
+| `npm run test:contracts` | Source contracts |
+| `npm run test:e2e` | Static build and Playwright browser tests |
+| `npm run audit:web` | Build, publication safety, local references, Lighthouse, axe, keyboard navigation, responsive layouts, and an HTTP link crawl |
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run lint`            | Run ESLint against `.ts`, `.tsx`, and `.astro` sources |
-| `npm run lint:fix`        | Attempt to automatically fix lint violations     |
-| `npm run format:check`    | Verify Prettier formatting                       |
-| `npm run format`          | Format the project with Prettier                 |
-| `npm run check`           | Static type/syntax analysis via `@astrojs/check` |
-| `npm run test:e2e`        | Build the site and execute Playwright smoke tests |
-| `npm run audit:web`       | Serve the production build then run Lighthouse, Axe, and Linkinator audits (reports in `.reports/`) |
-| `npm run audit:lighthouse`| Run Lighthouse (mobile, performance/accessibility/SEO) against `http://127.0.0.1:4321` |
-| `npm run audit:axe`       | Run axe-core accessibility checks against the preview server |
-| `npm run audit:links`     | Crawl the preview server and export link check results to `.reports/linkinator/report.json` |
+Audit results and screenshots are written to `.reports/`. The HTTP crawl covers local links. External citations and localhost examples in historical posts are outside that check.
 
-### Phase 0 Audit Toolkit
-
-To establish a measurable baseline, Phase 0 introduces automated audits that run against the production preview:
-
-1. Build the site: `npm run build`.
-2. Launch the preview server and full audit suite: `npm run audit:web`.
-3. Review generated artifacts under `.reports/`:
-   - `lighthouse/report.{html,json}` for performance and SEO scores.
-   - `axe/` JSON outputs for accessibility findings (process exits non-zero on violations).
-   - `linkinator/report.json` for the internal link crawl.
-
-The audit scripts expect Chrome to be available locally (required by Lighthouse). Each check exits with a non-zero status if failures are detected, making it easy to wire into CI later.
-
-### Linting & Automated Tests
-
-- ESLint enforces TypeScript and Astro best practices via `npm run lint`; use `npm run lint:fix` for quick fixes.
-- Prettier keeps formatting consistent (`npm run format:check` / `npm run format`).
-- `npm run check` runs `@astrojs/check` for project-wide diagnostics.
-- Playwright smoke tests cover navigation, search, and comments. Install the Chromium browser one time with `npx playwright install chromium`, then run `npm run test:e2e` to build and execute the suite.
-
-## 🧾 Content Frontmatter
-
-Blog posts now accept an optional `lang` field in frontmatter. When omitted the page defaults to Korean (`ko`), but you can set `lang: 'en'` for English posts to ensure the generated `<html lang>` attribute and structured data match the article’s language.
+## Sharing and discussion
 
 ### Open Graph Images
 
 - OpenGraph/Twitter previews are generated automatically at build time via [`astro-og-canvas`](https://github.com/delucis/astro-og-canvas).
-- Each blog post renders a card at `/og/<slug>.png`; these URLs are wired into the head metadata and BlogPosting JSON-LD. Pages that are not posts share `/og/site.png`.
+- Each blog post renders a card at `/og/<slug>.png`. These URLs are wired into the head metadata and BlogPosting JSON-LD. Pages that are not posts share `/og/site.png`.
 - Cards draw the title and description in Noto Serif KR (read from the installed `@fontsource/noto-serif-kr` package, so the build needs no font download) over `src/assets/observatory/og-background.jpg`.
 - Regenerate that backdrop with `node scripts/create_observatory_art.mjs og-background`.
 - Customize per-post visuals by adding a `heroImage` in frontmatter (used on-page and as a secondary image in structured data).
 
 ### Comments (Giscus)
 
-Comments are powered by [Giscus](https://giscus.app).  Add the following environment variables to your `.env` (or deployment secrets) after enabling Giscus on the target GitHub repository Discussion category:
+Comments are powered by [Giscus](https://giscus.app). Add the following environment variables to your `.env` (or deployment secrets) after enabling Giscus on the target GitHub repository Discussion category.
 
 ```
 PUBLIC_GISCUS_REPO=Tocktock/mystory-blog
@@ -111,7 +66,7 @@ PUBLIC_GISCUS_CATEGORY=<discussion-category-name>
 PUBLIC_GISCUS_CATEGORY_ID=<discussion-category-id>
 ```
 
-Optional overrides (with defaults in brackets):
+The optional settings below show their defaults.
 
 ```
 PUBLIC_GISCUS_MAPPING=title
@@ -124,13 +79,9 @@ PUBLIC_GISCUS_INPUT_POSITION=bottom
 PUBLIC_GISCUS_LOADING=lazy
 ```
 
-If the required variables are not set, the post layout renders a placeholder message so you can merge safely before provisioning credentials.
+If configuration is incomplete, readers see a short availability message in the article’s language.
 
-The site is dark only, so leave `PUBLIC_GISCUS_THEME` unset (or set it to a dark theme); a deployment value such as `light` overrides the `transparent_dark` default.
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The site is dark only, so leave `PUBLIC_GISCUS_THEME` unset (or set it to a dark theme). A deployment value such as `light` overrides the `transparent_dark` default.
 
 ## Credit
 

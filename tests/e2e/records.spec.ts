@@ -9,6 +9,18 @@ test('records archive keeps category and tag orientation', async ({ page }) => {
   // Rows stay text-only; tags live on the article page and the tag index.
   await expect(page.locator('.record-card__tags')).toHaveCount(0);
   await expect(page.getByRole('link', { name: '태그로 찾기' })).toHaveAttribute('href', '/tags/');
+  await expect(
+    page.getByRole('navigation', { name: '글 찾기' }).getByRole('link', { name: '검색' }),
+  ).toHaveAttribute('href', '/search/');
+});
+
+test('a legacy article links back to its topic tag', async ({ page }) => {
+  await page.goto('/records/kubernetes-on-mac/k3s-with-multipass/');
+  await page.getByRole('link', { name: '#Kubernetes On Mac' }).click();
+  await expect(page).toHaveURL(/\/tags\/kubernetes-on-mac\/$/);
+  await expect(
+    page.getByRole('link', { name: '맥에서 쿠버네티스 k3s 환경설정하기' }),
+  ).toBeVisible();
 });
 
 test('records archive exposes record-type orientation and optional card metadata', async ({

@@ -5,7 +5,7 @@ import { navLinks } from '../data/siteNavigation';
 const today = new Date();
 ---
 
-<footer class="site-footer">
+<footer class="site-footer" lang="ko" data-pagefind-ignore>
   <div class="site-footer__inner">
     <p class="site-footer__mark">
       <span class="kicker">THE MIDNIGHT OBSERVATORY</span>
@@ -65,7 +65,7 @@ const today = new Date();
 
   .site-footer__nav ul {
     display: flex;
-    gap: 0.5rem 1.6rem;
+    gap: 0 1rem;
     flex-wrap: wrap;
     margin: 0;
     padding: 0;
@@ -73,6 +73,11 @@ const today = new Date();
   }
 
   .site-footer__nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
     color: var(--muted);
     letter-spacing: 0.06em;
     text-decoration: none;
@@ -80,6 +85,7 @@ const today = new Date();
 
   .site-footer__nav a:hover {
     color: var(--fg);
+    text-decoration: underline;
   }
 
   .site-footer__copyright {

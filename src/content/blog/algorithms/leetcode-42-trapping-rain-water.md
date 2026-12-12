@@ -1,6 +1,7 @@
 ---
 title: '[leetcode][42] Trapping Rain Water 문제풀기!'
 pubDate: 2021-01-25T01:10:42.382Z
+updatedDate: 2026-12-12
 description: 'LeetCode 42 Trapping Rain Water를 2 pointer로 풀었다. 양쪽 기둥 중 낮은 높이로 물 높이를 갱신하며 낮은 쪽부터 한 칸씩 물을 채우는 JavaScript 풀이를 정리했다.'
 category: 'tech'
 series: 'algorithms'
@@ -35,7 +36,7 @@ tags:
 
 왼쪽에서 먼저가던 오른쪽으로 가던 어느쪽으로 기준을 잡던 상관이 없지만 저는 왼쪽으로 기준 삼았습니다!.
 
-#### 그래서 제가 어떻게 풀었냐면 !!
+### 그래서 제가 어떻게 풀었냐면 !!
 
 물을 채울 때 높이가 가장 중요하다.
 물의 높이는 왼쪽 기둥과 오른쪽 기둥의 높이를 비교하여 낮은 값과, 이때까지 물의 높이 중 더 큰 값을 선택한다.
