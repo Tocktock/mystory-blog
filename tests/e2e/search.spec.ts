@@ -235,6 +235,18 @@ test('site search no-results copy suggests other ways to browse', async ({ page 
   await expect(page.locator('#search nav a[href="/series/"]')).toBeVisible();
 });
 
+test('an ASCII miss skips the full font map until a Korean query needs it', async ({ page }) => {
+  await page.goto('/search/?q=zzzz-no-record-drawer-0000');
+  await expect(page.getByText('검색 결과가 없어요')).toBeVisible();
+
+  // Check that the browser can resolve a syllable outside the published text.
+  const fallbackFaces = () =>
+    page.evaluate(async () => (await document.fonts.load('16px "Noto Serif KR"', '힣')).length);
+  expect(await fallbackFaces()).toBe(0);
+  await page.getByLabel('검색어').fill('힣');
+  await expect.poll(fallbackFaces).toBeGreaterThan(0);
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

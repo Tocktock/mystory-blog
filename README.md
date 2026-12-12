@@ -24,7 +24,7 @@ The build generates Open Graph cards, RSS and the sitemap. The postbuild step ch
 
 ## Fonts
 
-Development uses the full Fontsource stylesheets. For production, `scripts/build-blog-fonts.mjs` reads the rendered HTML and creates smaller Noto Serif KR files for the homepage, archives, and longer articles. Browsers share the files across pages. The first search query also loads the full character map so readers can type characters absent from the published text.
+Development uses the full Fontsource stylesheets. For production, `scripts/build-blog-fonts.mjs` reads the rendered HTML and creates smaller Noto Serif KR files for the homepage, archives, and longer articles. Browsers share the files across pages. Search loads the full character map when readers type non-ASCII text or when it starts fetching result excerpts. This covers characters that appear only in code or in the reader’s query.
 
 If you change the heading or emphasis weights, check the matching rules in `collect` and preview an article with Korean headings, bold text, and a summary. The build generates the font files, their license, and a stylesheet versioned with the same revision as `build-info.json`.
 
