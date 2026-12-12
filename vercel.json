@@ -1,11 +1,12 @@
 {
   "trailingSlash": true,
-  "redirects": [
+  "rewrites": [
     {
       "source": "/sitemap.xml",
-      "destination": "/sitemap-index.xml",
-      "permanent": true
-    },
+      "destination": "/sitemap-index.xml"
+    }
+  ],
+  "redirects": [
     {
       "source": "/blog/",
       "destination": "/records/",
@@ -57,6 +58,15 @@
         {
           "key": "CDN-Cache-Control",
           "value": "max-age=31536000"
+        }
+      ]
+    },
+    {
+      "source": "/pagefind/:asset(.*\\.pf_(?:index|fragment|meta))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, immutable"
         }
       ]
     },

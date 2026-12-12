@@ -1,7 +1,7 @@
 ---
-title: '맥에서 쿠버네티스 k3s 환경설정하기'
+title: '맥에서 Multipass로 쿠버네티스(K3s) 클러스터 만들기'
 pubDate: 2022-04-24
-description: 'multipass 를 사용하면 쉽다!!'
+description: '맥에서 Multipass로 가상 머신 세 대를 띄우고 K3s 워커 노드 두 대를 연결했습니다. macOS에서 kubectl을 설정한 방법도 담았습니다.'
 heroImage: "../../../assets/heroes/k3s-multipass.png"
 category: 'tech'
 series: 'devops-lab'

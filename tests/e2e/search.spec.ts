@@ -121,23 +121,64 @@ test('an interrupted next page keeps the visible results and a focused retry', a
 });
 
 test('search recovers when the first index download is interrupted', async ({ context, page }) => {
-  let interrupted = false;
-  await context.route(
-    '**/pagefind/index/*.pf_index',
-    (route) => {
-      interrupted = true;
-      return route.abort();
-    },
-    { times: 1 },
-  );
+  // Keep interception active while the worker immediately retries the same URL.
+  const downloads: string[] = [];
+  await context.route('**/pagefind/index/*.pf_index', (route) => {
+    downloads.push(route.request().url());
+    return downloads.length === 1 ? route.abort() : route.continue();
+  });
   await page.goto('/search/?q=kubernetes');
   await expect(page.locator('#search ol a').first()).toHaveAttribute(
     'href',
     '/records/kubernetes-on-mac/k3s-with-multipass/',
   );
-  expect(interrupted).toBe(true);
+  expect(downloads.filter((url) => url === downloads[0])).toHaveLength(2);
   await expect(page.getByRole('alert')).toBeHidden();
 });
+
+for (const query of ['kubernetes', 'kubernetes 맥']) {
+  test(`a missing index file cannot report empty or partial results for ${query}`, async ({
+    context,
+    page,
+  }) => {
+    // Exercise both Pagefind runtimes. The mixed query also loads a healthy file.
+    if (query === 'kubernetes') {
+      await page.addInitScript(() => Object.defineProperty(window, 'Worker', { value: undefined }));
+    }
+    let missing: string | undefined;
+    let failedAttempts = 0;
+    const downloaded = new Set<string>();
+    const index = '**/pagefind/index/*.pf_index';
+    await context.route(index, (route) => {
+      const url = route.request().url();
+      missing ??= url;
+      if (url === missing) {
+        failedAttempts++;
+        return route.fulfill({ status: 503 });
+      }
+      downloaded.add(url);
+      return route.continue();
+    });
+    await page.goto(`/search/?q=${encodeURIComponent(query)}&from=archive`);
+    await expect(page.getByRole('alert')).toContainText('검색을 불러오지 못했어요');
+    expect(failedAttempts).toBe(2);
+    if (query.includes('맥')) expect(downloaded.size).toBeGreaterThan(0);
+    await expect(page.getByRole('status')).toBeEmpty();
+    await expect(page.locator('#search ol li')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: '기록 목록', exact: true })).toBeVisible();
+
+    await context.unroute(index);
+    await page.getByRole('button', { name: '다시 시도', exact: true }).press('Enter');
+    await expect(page.locator('#search ol a').first()).toHaveAttribute(
+      'href',
+      '/records/kubernetes-on-mac/k3s-with-multipass/',
+    );
+    await expect(page.getByRole('alert')).toBeHidden();
+    await expect(page.getByLabel('검색어')).toBeFocused();
+    expect(new URL(page.url()).searchParams.get('q')).toBe(query);
+    expect(new URL(page.url()).searchParams.get('from')).toBe('archive');
+  });
+}
 
 test('retrying a failed result keeps the query and restores keyboard focus', async ({
   context,
@@ -160,6 +201,26 @@ test('retrying a failed result keeps the query and restores keyboard focus', asy
   await expect(page.getByRole('button', { name: '다시 시도' })).toBeHidden();
 });
 
+test('a spelling suggestion changes the query only when chosen', async ({ page }) => {
+  await page.goto('/search/?q=pg+loader&from=archive');
+  const input = page.getByLabel('검색어');
+  const suggestion = page.getByRole('button', { name: '“pgloader” 검색하기' });
+  await expect(suggestion).toBeVisible();
+  await expect(input).toHaveValue('pg loader');
+  await expect(page).toHaveURL(/\?q=pg\+loader&from=archive$/);
+  await suggestion.press('Enter');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('pgloader');
+  await expect(page).toHaveURL(/\?q=pgloader&from=archive$/);
+  await expect(page.locator('#search ol a').first()).toHaveAttribute(
+    'href',
+    '/records/mysql-to-postgres/how-to-use-pgloader/',
+  );
+  await input.press('Escape');
+  await expect(suggestion).toBeHidden();
+  await expect(page).toHaveURL(/\?from=archive$/);
+});
+
 test('site search no-results copy suggests other ways to browse', async ({ page }) => {
   await page.goto('/search');
 
@@ -169,6 +230,8 @@ test('site search no-results copy suggests other ways to browse', async ({ page 
 
   await expect(page.getByText('검색 결과가 없어요')).toBeVisible({ timeout: 15000 });
   await expect(page.getByText('다른 단어로 찾아보거나 기록과 시리즈를 둘러보세요')).toBeVisible();
+  await expect(page.getByRole('alert')).toBeHidden();
+  await expect(page.getByRole('button', { name: '다시 시도' })).toBeHidden();
   await expect(page.locator('#search nav a[href="/series/"]')).toBeVisible();
 });
 

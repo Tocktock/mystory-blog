@@ -18,7 +18,7 @@ test('build info publishes only the safe deployment identity fields', async ({ r
   expect(JSON.stringify(buildInfo)).not.toMatch(/token|secret|password|private|\/Users\//i);
 });
 
-test('production smoke rejects a deployment SHA mismatch', async () => {
+test('production smoke rejects a deployment SHA mismatch', async ({ baseURL }) => {
   const expectedSha = '0000000000000000000000000000000000000000';
 
   await expect(
@@ -26,7 +26,7 @@ test('production smoke rejects a deployment SHA mismatch', async () => {
       cwd: process.cwd(),
       env: {
         ...process.env,
-        PERSONA_PRODUCTION_BASE_URL: 'http://127.0.0.1:4321',
+        PERSONA_PRODUCTION_BASE_URL: baseURL,
         EXPECTED_DEPLOY_SHA: expectedSha,
       },
     }),

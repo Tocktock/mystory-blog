@@ -39,7 +39,7 @@ export const PERSONA_AUDIT_ROUTES = [
     name: 'record-detail-legacy',
     route: '/records/kubernetes-on-mac/k3s-with-multipass/',
     expectedStatus: 200,
-    requiredText: ['맥에서 쿠버네티스 k3s 환경설정하기', '분류'],
+    requiredText: ['맥에서 Multipass로 쿠버네티스(K3s) 클러스터 만들기', '분류'],
   },
   {
     name: 'about',

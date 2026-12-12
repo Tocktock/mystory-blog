@@ -35,6 +35,7 @@ If you change the heading or emphasis weights, check the matching rules in `coll
 - The category and series slugs come from `src/data/categories.ts` and `src/data/series.ts`. Posts without explicit tags use the topic directory for their tag.
 - The default language is Korean. Setting `lang: en` marks the article, structured data, and search result as English.
 - One Pagefind index serves both languages through the Korean search page. `data-pagefind-body` selects original content, including series introductions. Listings and the error page stay out of results. Readers can still browse records, series, and tags if search is unavailable.
+- Pagefind 1.6.0 suppresses index download errors, which can return incomplete results. `scripts/build-search.mjs` uses the Node API to let both browser runtimes report the failure so readers can retry. The build stops if the expected code changes. When upgrading Pagefind, check whether the workaround can be removed and run the interrupted-download tests.
 
 ## Verification
 

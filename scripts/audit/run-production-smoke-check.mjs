@@ -31,8 +31,10 @@ const CRITICAL_ASSET_EXTENSIONS = new Set([
 const EXPLICIT_CRITICAL_PATHS = [
   '/rss.xml',
   '/sitemap-index.xml',
+  '/sitemap-0.xml',
   '/og/meta/ai-advisor-writing-partner.png',
   '/pagefind/pagefind.js',
+  '/pagefind/pagefind-worker.js',
   '/pagefind/pagefind-entry.json',
 ];
 
@@ -324,7 +326,12 @@ async function run() {
     }
   }
 
-  const explicitCriticalReferences = EXPLICIT_CRITICAL_PATHS.map((pathname) => ({
+  const criticalPaths = [...EXPLICIT_CRITICAL_PATHS];
+  // Vercel serves the legacy sitemap URL through a rewrite, outside Astro's static preview.
+  if (['preview', 'production'].includes(buildIdentity.environment)) {
+    criticalPaths.push('/sitemap.xml');
+  }
+  const explicitCriticalReferences = criticalPaths.map((pathname) => ({
     original: pathname,
     href: urlFor(baseUrl, pathname),
     pathname,

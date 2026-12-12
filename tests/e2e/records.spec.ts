@@ -15,12 +15,14 @@ test('records archive keeps category and tag orientation', async ({ page }) => {
 });
 
 test('a legacy article links back to its topic tag', async ({ page }) => {
-  await page.goto('/records/kubernetes-on-mac/k3s-with-multipass/');
+  const article = '/records/kubernetes-on-mac/k3s-with-multipass/';
+  await page.goto(article);
+  const title = await page.getByRole('heading', { level: 1 }).innerText();
   await page.getByRole('link', { name: '#Kubernetes On Mac' }).click();
   await expect(page).toHaveURL(/\/tags\/kubernetes-on-mac\/$/);
-  await expect(
-    page.getByRole('link', { name: '맥에서 쿠버네티스 k3s 환경설정하기' }),
-  ).toBeVisible();
+  const link = page.getByRole('link', { name: title });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href', article);
 });
 
 test('records archive exposes record-type orientation and optional card metadata', async ({
