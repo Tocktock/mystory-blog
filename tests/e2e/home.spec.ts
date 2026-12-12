@@ -1,5 +1,23 @@
 import { expect, test } from '@playwright/test';
 
+test('homepage loads the Korean serif without downloading the full archive', async ({ page }) => {
+  await page.goto('/');
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const faces = Array.from(document.fonts).filter((face) =>
+      face.family.includes('Noto Serif KR'),
+    );
+    return {
+      loaded: faces.filter((face) => face.status === 'loaded').length,
+      failed: faces.filter((face) => face.status === 'error').length,
+    };
+  });
+  expect(fonts.failed).toBe(0);
+  expect(fonts.loaded).toBeGreaterThan(0);
+  // One main face and a few symbols, even with a new Korean title on the homepage.
+  expect(fonts.loaded).toBeLessThanOrEqual(5);
+});
+
 test('homepage first viewport communicates JiYong identity and current desk', async ({ page }) => {
   await page.goto('/');
 

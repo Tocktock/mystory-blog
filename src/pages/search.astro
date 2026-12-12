@@ -6,6 +6,9 @@ import { uiCopy } from '../data/uiCopy';
 import TextLink from '../components/observatory/TextLink.astro';
 import { routes } from '../utils/routes';
 import '../styles/search.css';
+
+// Search terms can contain characters that don't appear in the published pages.
+import searchFonts from '@fontsource/noto-serif-kr/400.css?url';
 ---
 
 <SiteLayout
@@ -61,12 +64,14 @@ import '../styles/search.css';
           <p>{uiCopy.searchUnavailableDescription}</p>
         </div>
         <nav aria-label="다른 방법으로 찾기">
+          <button type="button" data-retry hidden>다시 시도</button>
           <TextLink href={routes.records}>기록 목록</TextLink>
           <TextLink href={routes.series}>시리즈</TextLink>
           <TextLink href={routes.tags}>태그</TextLink>
         </nav>
         <ol aria-label="검색 결과"></ol>
         <button type="button" class="search-page__more" hidden>더 보기</button>
+        <template><link rel="stylesheet" href={searchFonts} /></template>
       </div>
     </div>
   </div>
@@ -79,21 +84,53 @@ import '../styles/search.css';
     const status = root.querySelector('[role="status"]');
     const fallback = root.querySelector('[role="alert"]');
     const browse = root.querySelector('nav');
+    const retry = browse.querySelector('[data-retry]');
     const list = root.querySelector('ol');
     const more = root.querySelector('.search-page__more');
+    const moreLabel = more.textContent;
+    const fonts = root.querySelector('template');
     const pageSize = 5;
     let pagefind;
-    let results = [];
+    let results;
     let timer;
     let revision = 0;
 
+    async function withTimeout(request) {
+      let timeout;
+      const deadline = new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(new Error('Search timed out')), 15000);
+      });
+      try {
+        return await Promise.race([request, deadline]);
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
     function showFailure(error) {
+      // A failed initialization or stalled download can persist for this instance.
+      pagefind?.destroy();
+      results = null;
+      console.warn('Pagefind search unavailable', error);
+      if (list.childElementCount) {
+        status.textContent = '다음 결과를 불러오지 못했어요.';
+        more.textContent = '다음 결과 다시 불러오기';
+        more.disabled = false;
+        if (document.activeElement === document.body) more.focus();
+        return;
+      }
       status.textContent = '';
       fallback.hidden = false;
       browse.hidden = false;
+      retry.hidden = false;
       more.hidden = true;
-      console.warn('Pagefind search unavailable', error);
     }
+
+    retry.addEventListener('click', () => {
+      if (!pagefind) return location.reload();
+      input.focus();
+      update();
+    });
 
     function resultRow(data) {
       const row = document.createElement('li');
@@ -108,18 +145,36 @@ import '../styles/search.css';
       return row;
     }
 
-    async function showPage(version) {
+    async function showPage(version, term) {
       const start = list.childElementCount;
+      const fresh = !results;
       more.disabled = true;
+      if (start) more.textContent = '불러오는 중…';
       try {
-        const batch = await Promise.all(
-          results.slice(start, start + pageSize).map((item) => item.data()),
-        );
+        if (fresh) {
+          // Pagefind treats a missing index chunk as no matches. Preload once so
+          // search reuses successful chunks and retries only failed downloads.
+          await withTimeout(pagefind.preload(term));
+          if (version !== revision) return;
+          const response = await withTimeout(pagefind.search(term));
+          if (version !== revision) return;
+          if (!response.results.length && (!navigator.onLine || start)) {
+            throw new Error('The search index is unavailable.');
+          }
+          results = response.results;
+        }
+        // On retry, keep the existing page visible until its replacement is ready.
+        const page = results.slice(fresh ? 0 : start, start + pageSize);
+        const batch = await withTimeout(Promise.all(page.map((item) => item.data())));
         if (version !== revision) return;
-        list.append(...batch.map(resultRow));
+        const rows = batch.map(resultRow);
+        if (fresh) list.replaceChildren(...rows);
+        else list.append(...rows);
         more.hidden = list.childElementCount >= results.length;
         more.disabled = false;
+        more.textContent = moreLabel;
         browse.hidden = results.length > 0;
+        retry.hidden = results.length > 0;
         status.textContent = results.length
           ? `검색 결과 ${results.length}건`
           : status.dataset.empty;
@@ -142,31 +197,25 @@ import '../styles/search.css';
 
       clear.hidden = !input.value;
       fallback.hidden = true;
+      retry.hidden = true;
       more.hidden = true;
       browse.hidden = Boolean(term);
+      results = null;
       list.replaceChildren();
       status.textContent = '';
       if (!term) return;
 
-      timer = setTimeout(async () => {
+      // Moving the template contents loads the fallback once, on the first query.
+      document.head.append(fonts.content);
+      timer = setTimeout(() => {
         status.textContent = '검색 중…';
-        try {
-          const response = await pagefind.search(term);
-          if (version !== revision) return;
-          if (!response.results.length && !navigator.onLine) {
-            throw new Error('The search index is unavailable offline.');
-          }
-          results = response.results;
-          await showPage(version);
-        } catch (error) {
-          if (version === revision) showFailure(error);
-        }
+        showPage(version, term);
       }, delay);
     }
 
     input.value = new URLSearchParams(location.search).get('q')?.trim() ?? '';
     try {
-      pagefind = await import('/pagefind/pagefind.js');
+      pagefind = await withTimeout(import('/pagefind/pagefind.js'));
       input.disabled = false;
       input.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !event.isComposing && input.value) {
@@ -188,7 +237,7 @@ import '../styles/search.css';
         update();
         input.focus();
       });
-      more.addEventListener('click', () => showPage(revision));
+      more.addEventListener('click', () => showPage(revision, input.value.trim()));
       update();
     } catch (error) {
       showFailure(error);
