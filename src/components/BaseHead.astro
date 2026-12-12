@@ -1,11 +1,12 @@
 ---
-// Each static Noto weight has its own large unicode-range stylesheet. Only long-form
-// pages use the heavier weights, so keep those declarations in BlogPost.
-import '@fontsource/noto-serif-kr/400.css';
 import '@fontsource/dm-mono/400.css';
 import '../styles/global.css';
 import { SITE_AUTHOR, SITE_TITLE } from '../consts';
+import { fontStylesheet } from '../utils/buildIdentity.mjs';
 import { routes } from '../utils/routes';
+
+// Production gets its Noto Serif KR subsets from the rendered pages.
+if (import.meta.env.DEV) await import('@fontsource/noto-serif-kr/400.css');
 
 export interface ArticleMeta {
   publishedTime: string;
@@ -45,6 +46,7 @@ const locale = lang === 'en' ? 'en_US' : 'ko_KR';
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="theme-color" content="#020304" />
 <meta name="color-scheme" content="dark" />
+{import.meta.env.PROD && <link rel="stylesheet" href={`/${fontStylesheet}`} />}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link

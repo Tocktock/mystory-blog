@@ -22,6 +22,12 @@ npm run preview
 
 The build generates Open Graph cards, RSS and the sitemap. The postbuild step checks sitemap coverage and creates the Pagefind index. Visit `/search/?q=kubernetes` in the preview to check the results. Rebuild after changing content.
 
+## Fonts
+
+Development uses the full Fontsource stylesheets. For production, `scripts/build-blog-fonts.mjs` reads the rendered HTML and creates smaller Noto Serif KR files for the homepage, archives, and longer articles. Browsers share the files across pages. The first search query also loads the full character map so readers can type characters absent from the published text.
+
+If you change the heading or emphasis weights, check the matching rules in `collect` and preview an article with Korean headings, bold text, and a summary. The build generates the font files, their license, and a stylesheet versioned with the same revision as `build-info.json`.
+
 ## Content and search
 
 - Posts in `src/content/blog/<topic>/<slug>.md` or `.mdx` appear at `/records/<topic>/<slug>/`. The path also determines the share image URL.

@@ -4,6 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { fileURLToPath } from 'node:url';
 import { createSitemapSerializer } from './src/utils/sitemapSerialize.mjs';
+import { buildBlogFonts } from './scripts/build-blog-fonts.mjs';
 
 /*
   vitesse-black suits the near-black reading surface, but a few of its token colours
@@ -39,6 +40,10 @@ export default defineConfig({
   site: 'https://ji-yong.com',
   integrations: [
     mdx(),
+    {
+      name: 'blog-fonts',
+      hooks: { 'astro:build:done': ({ dir }) => buildBlogFonts(dir) },
+    },
     sitemap({
       // Drops noindex pages and dates posts from their built HTML; see src/utils/sitemapSerialize.mjs.
       serialize: createSitemapSerializer(fileURLToPath(new URL('./dist/', import.meta.url))),

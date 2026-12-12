@@ -101,6 +101,65 @@ test('missing search bundle offers working archive links', async ({ page }) => {
   await expect(page).toHaveURL(/\/records\/$/);
 });
 
+test('an interrupted next page keeps the visible results and a focused retry', async ({
+  context,
+  page,
+}) => {
+  await page.goto('/search/?q=leetcode');
+  const results = page.getByRole('list', { name: '검색 결과' }).getByRole('link');
+  await expect(results).toHaveCount(5);
+  const firstPage = await results.allTextContents();
+  await context.route('**/pagefind/fragment/*.pf_fragment', (route) => route.abort(), { times: 1 });
+  await page.getByRole('button', { name: '더 보기' }).press('Enter');
+  const retry = page.getByRole('button', { name: '다음 결과 다시 불러오기' });
+  await expect(retry).toBeFocused();
+  await expect(results).toHaveText(firstPage);
+  await retry.press('Enter');
+  await expect(results).toHaveCount(10);
+  await expect(results.nth(5)).toBeFocused();
+  expect((await results.allTextContents()).slice(0, 5)).toEqual(firstPage);
+});
+
+test('search recovers when the first index download is interrupted', async ({ context, page }) => {
+  let interrupted = false;
+  await context.route(
+    '**/pagefind/index/*.pf_index',
+    (route) => {
+      interrupted = true;
+      return route.abort();
+    },
+    { times: 1 },
+  );
+  await page.goto('/search/?q=kubernetes');
+  await expect(page.locator('#search ol a').first()).toHaveAttribute(
+    'href',
+    '/records/kubernetes-on-mac/k3s-with-multipass/',
+  );
+  expect(interrupted).toBe(true);
+  await expect(page.getByRole('alert')).toBeHidden();
+});
+
+test('retrying a failed result keeps the query and restores keyboard focus', async ({
+  context,
+  page,
+}) => {
+  await context.route(
+    '**/pagefind/fragment/*.pf_fragment',
+    (route) => route.fulfill({ status: 503 }),
+    { times: 1 },
+  );
+  await page.goto('/search/?q=kubernetes&from=archive');
+  await expect(page.getByRole('alert')).toContainText('검색을 불러오지 못했어요');
+  await page.getByRole('button', { name: '다시 시도' }).press('Enter');
+  await expect(page.locator('#search ol li').first().locator('mark').first()).toContainText(
+    /kubernetes/i,
+  );
+  await expect(page.getByLabel('검색어')).toBeFocused();
+  await expect(page).toHaveURL(/\/search\/\?q=kubernetes&from=archive$/);
+  await expect(page.getByRole('alert')).toBeHidden();
+  await expect(page.getByRole('button', { name: '다시 시도' })).toBeHidden();
+});
+
 test('site search no-results copy suggests other ways to browse', async ({ page }) => {
   await page.goto('/search');
 
