@@ -62,15 +62,6 @@
       ]
     },
     {
-      "source": "/pagefind/:asset(.*\\.pf_(?:index|fragment|meta))",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400, immutable"
-        }
-      ]
-    },
-    {
       "source": "/fonts/(.*)",
       "headers": [
         {
