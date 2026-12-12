@@ -1,3 +1,12 @@
+/* Match Noto Serif KR's Hangul width (0.966em vs 0.999em) while excerpts load. */
+@font-face {
+  font-family: 'Search Hangul';
+  src: local('AppleMyungjo');
+  unicode-range: U+AC00-D7A3;
+  size-adjust: 96.7%;
+  font-display: swap;
+}
+
 /* Pagefind supplies data. The search surface uses the same ruled rows as the archive. */
 .search-page {
   /* Keep the footer below the initial viewport while a shared query loads. */
@@ -104,6 +113,7 @@
   position: relative;
   padding: 1.75rem 2px;
   border-top: 1px solid var(--line);
+  font-family: var(--font-noto), 'Search Hangul', serif;
 }
 
 .search-page__results li:last-child {

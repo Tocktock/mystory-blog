@@ -106,6 +106,11 @@ const titleWords = new Set(
     let timer;
     let revision = 0;
 
+    // Moving the template contents loads the full character map only once.
+    function loadFallbackFonts() {
+      document.head.append(fonts.content);
+    }
+
     async function withTimeout(request) {
       let timeout;
       const deadline = new Promise((_, reject) => {
@@ -200,6 +205,8 @@ const titleWords = new Set(
             throw new Error('The search index is unavailable.');
           }
           results = response.results;
+          // Excerpts can include code with characters absent from the site fonts.
+          if (results.length) loadFallbackFonts();
         }
         // On retry, keep the existing page visible until its replacement is ready.
         const page = results.slice(fresh ? 0 : start, start + pageSize);
@@ -244,10 +251,10 @@ const titleWords = new Set(
       status.textContent = '';
       if (!term) return;
 
-      // Moving the template contents loads the fallback once, on the first query.
-      document.head.append(fonts.content);
+      // ASCII input is already covered. Other queries can need extra glyphs while typing.
+      if (/\P{ASCII}/u.test(term)) loadFallbackFonts();
       timer = setTimeout(() => {
-        status.textContent = '검색 중…';
+        status.textContent = '기록을 찾고 있어요…';
         showPage(version, term);
       }, delay);
     }
