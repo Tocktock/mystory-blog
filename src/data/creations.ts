@@ -1,17 +1,20 @@
 import type { ImageMetadata } from 'astro';
 
 import bureunKyeoDwoCover from '../assets/creations/bureun-kyeo-dwo.jpg';
+import byeolkkajiTtwieoCover from '../assets/creations/byeolkkaji-ttwieo.jpg';
 import dalWieseoCover from '../assets/creations/dal-wieseo.jpg';
 import danHanSaramUiBomCover from '../assets/creations/dan-han-saram-ui-bom.jpg';
 import hanBakjaNeutgeCover from '../assets/creations/han-bakja-neutge.jpg';
 import jeoHaneulWiroCover from '../assets/creations/jeo-haneul-wiro.jpg';
 import lowMoonCover from '../assets/creations/low-moon.jpg';
+import lowMoonRockCover from '../assets/creations/low-moon-cinematic-rock.jpg';
 import makeItGoldCover from '../assets/creations/make-it-gold.jpg';
 import minsuJapianaCover from '../assets/creations/minsu-japiana.jpg';
 import onBitWieCover from '../assets/creations/on-bit-wie.jpg';
-import openStarGateCover from '../assets/creations/open-star-gate.jpg';
 import starDoorOpenCover from '../assets/creations/star-door-open.jpg';
 import unansweredLightCover from '../assets/creations/unanswered-light.jpg';
+import yeopeuroHanKanCover from '../assets/creations/yeopeuro-han-kan.jpg';
+import openStarGateCover from '../assets/heroes/ai-music-with-suno.jpg';
 import { routes } from '../utils/routes';
 
 export interface Creation {
@@ -31,6 +34,74 @@ export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/channel/UC41i7l-rQ_V
 
 export const creations: readonly Creation[] = [
   {
+    slug: 'open-the-star-gate',
+    title: '열려라 별문',
+    subtitle: 'Korean Fantasy Orchestral Pop',
+    description:
+      '별문을 열려면 가장 아끼는 이름을 놓아주어야 합니다. 검은 달 아래서 아리아가 그 이름을 부르는 순간을 오케스트라와 노래로 담았습니다.',
+    image: openStarGateCover,
+    imageAlt: '별이 가득한 밤하늘 아래 가느다란 초승달을 올려다보는 은발의 아리아',
+    href: 'https://www.youtube.com/watch?v=67RQMj0sfaI',
+    tags: ['AI Song', 'Orchestral Pop', 'Lyric Video'],
+    relatedRecord: routes.record('meta/ai-music-with-suno'),
+    featured: true,
+  },
+  {
+    slug: 'low-moon-cinematic-rock',
+    title: '낮은 달 (시네마틱 록)',
+    subtitle: 'Korean Cinematic Rock',
+    description:
+      '어디로 달아나도 따라오는 달에 맞서기로 한 사람들의 이야기입니다. 무너진 벽을 다시 쌓고 꺼진 불을 밝히는 두 목소리에 합창이 더해집니다.',
+    image: lowMoonRockCover,
+    imageAlt: '붉은 하늘을 가득 채운 달과 물 위로 뻗은 길 끝에 선 사람',
+    href: 'https://www.youtube.com/watch?v=0GBUQkHWYVg',
+    tags: ['Cinematic Rock', 'Dark Fantasy', 'Duet'],
+  },
+  {
+    slug: 'han-bakja-neutge',
+    title: '한 박자 늦게',
+    subtitle: 'Korean Piano-Rock Ballad',
+    description:
+      '늦여름에 입사해 다음 여름이 오기 전 떠나는 동료를 위해 만든 헌정곡입니다. 자연스럽게 제 부사수 역할까지 맡아 고생한 시간과, 그 동료가 좋아하는 피아노 록 발라드의 취향을 담았습니다.',
+    image: hanBakjaNeutgeCover,
+    imageAlt: '해 질 무렵 시골 정류장에 멈춘 주황색 버스와 그 옆에 세워 둔 자전거',
+    href: 'https://www.youtube.com/watch?v=wkPPKM1e4AI',
+    tags: ['Tribute', 'Piano Rock', 'Farewell'],
+  },
+  {
+    slug: 'jeo-haneul-wiro',
+    title: '저 하늘 위로',
+    subtitle: 'Korean Synth Pop',
+    description:
+      '도시가 잠든 새벽에 옥상에서 나를 부르는 빛을 따라갑니다. 하늘이 밝아올 때의 벅찬 기분을 신스팝으로 담았습니다.',
+    image: jeoHaneulWiroCover,
+    imageAlt: '분홍빛 구름과 도시를 배경으로 한쪽 눈을 감고 브이 포즈를 하는 소녀',
+    href: 'https://www.youtube.com/watch?v=xTjQlRHQNJM',
+    tags: ['AI Song', 'Synth Pop', 'Lyric Video'],
+  },
+  {
+    slug: 'star-door-open',
+    title: '별의 문을 열어',
+    subtitle: 'Korean Fantasy Rock',
+    description:
+      '처음 유튜브에 공개했던 곡입니다. 나침반이 방향을 잃고 등불이 꺼져도 누군가의 이름을 부르며 달리는 장면을 빠른 판타지 록으로 그렸습니다.',
+    image: starDoorOpenCover,
+    imageAlt: '별이 빛나는 아치형 문 앞에 선 금발 소녀의 옆모습',
+    href: 'https://www.youtube.com/watch?v=yhTRxErsl1s',
+    tags: ['AI Song', 'Fantasy Rock', 'Orchestral Rock'],
+  },
+  {
+    slug: 'byeolkkaji-ttwieo',
+    title: '별까지 뛰어',
+    subtitle: 'Korean Pop Rock',
+    description:
+      '별을 보러 언덕에 오른 두 사람이 서로의 발소리에 맞춰 달립니다. 나란히 뛰다 보면 별 하나쯤은 일부러 놓쳐도 좋을 것 같은 밤을 노래했습니다.',
+    image: byeolkkajiTtwieoCover,
+    imageAlt: '파란 트랙 위 운동화 한 켤레와 노란 별까지 이어진 흰 신발 끈',
+    href: 'https://www.youtube.com/watch?v=yTJFe4cemIE',
+    tags: ['AI Song', 'Pop Rock', 'Running'],
+  },
+  {
     slug: 'dan-han-saram-ui-bom',
     title: '단 한 사람의 봄 (Un seul printemps)',
     subtitle: 'Korean Orchestral Rock',
@@ -40,6 +111,17 @@ export const creations: readonly Creation[] = [
     imageAlt: '잔설이 남은 언덕에 새순이 돋은 나무 한 그루',
     href: 'https://www.youtube.com/watch?v=Wb8npxdQ_fI',
     tags: ['AI Song', 'Orchestral Rock', 'Lyric Video'],
+  },
+  {
+    slug: 'yeopeuro-han-kan',
+    title: '옆으로 한 칸',
+    subtitle: 'Korean Funk Pop / Nu-Disco',
+    description:
+      '빨간 신호에 멈춰 선 여름 저녁, 골목에서 들려오는 베이스에 맞춰 옆으로 한 발 내딛습니다. 걸음이 조금씩 춤으로 바뀌는 순간을 담은 디스코 팝입니다.',
+    image: yeopeuroHanKanCover,
+    imageAlt: '오렌지와 자몽 옆에 놓인 헤드폰과 선글라스, 무지갯빛이 비치는 레코드판',
+    href: 'https://www.youtube.com/watch?v=3ZkUEn3EEQo',
+    tags: ['AI Song', 'Funk Pop', 'Nu-Disco'],
   },
   {
     slug: 'bureun-kyeo-dwo',
@@ -64,19 +146,8 @@ export const creations: readonly Creation[] = [
     tags: ['AI Song', 'Dream Noir', 'Art Pop'],
   },
   {
-    slug: 'han-bakja-neutge',
-    title: '한 박자 늦게',
-    subtitle: 'Korean Piano-Rock Ballad',
-    description:
-      '늦여름에 입사해 다음 여름이 오기 전 떠나는 동료를 위해 만든 헌정곡입니다. 자연스럽게 제 부사수 역할까지 맡아 고생한 시간과, 그 동료가 좋아하는 피아노 록 발라드의 취향을 담았습니다.',
-    image: hanBakjaNeutgeCover,
-    imageAlt: '노을 진 시골 버스 정류장에 멈춘 버스와 세워진 자전거',
-    href: 'https://www.youtube.com/watch?v=IVLs6LoiBD0',
-    tags: ['Tribute', 'Piano Rock', 'Farewell'],
-  },
-  {
     slug: 'low-moon',
-    title: '낮은 달',
+    title: '낮은 달 (아트 팝)',
     subtitle: 'Korean-English Art Pop',
     description:
       '검은 물 위에 떠 있는 한 장의 사진처럼, 숨겨 둔 자아가 다시 떠오르는 순간을 어두운 아트 팝으로 만들었습니다.',
@@ -108,17 +179,6 @@ export const creations: readonly Creation[] = [
     tags: ['Tribute', 'Stadium Pop', 'Wordplay'],
   },
   {
-    slug: 'jeo-haneul-wiro',
-    title: '저 하늘 위로',
-    subtitle: 'Korean Cinematic Synth-Pop',
-    description:
-      '도시 위로 솟아오르는 밝은 에너지를 네온 신스 팝으로 옮겼습니다. 빠른 훅과 선명한 색으로 상승감을 밀어 올립니다.',
-    image: jeoHaneulWiroCover,
-    imageAlt: '분홍빛 도시 상공에서 브이 포즈를 한 인물의 밝은 일러스트',
-    href: 'https://www.youtube.com/watch?v=Krw0xILNC3M',
-    tags: ['AI Song', 'Synth Pop', 'Neon'],
-  },
-  {
     slug: 'unanswered-light',
     title: '응답 없는 빛',
     subtitle: 'Korean Dark Ambient Art Pop',
@@ -130,19 +190,6 @@ export const creations: readonly Creation[] = [
     tags: ['AI Song', 'Dark Ambient', 'Art Pop'],
   },
   {
-    slug: 'open-the-star-gate',
-    title: '열려라 별문',
-    subtitle: 'Korean Fantasy Orchestral Pop',
-    description:
-      '별빛과 문이 열리는 순간을 오케스트럴 팝으로 옮긴 작업입니다. 음악에서 커버, 가사 영상까지 하나의 세계로 연결했습니다.',
-    image: openStarGateCover,
-    imageAlt: '별빛 아래 은빛 머리 인물이 하늘을 올려다보는 열려라 별문 커버',
-    href: 'https://www.youtube.com/watch?v=VYVHObQiZWk',
-    tags: ['AI Song', 'Orchestral Pop', 'Lyric Video'],
-    relatedRecord: routes.record('meta/ai-music-with-suno'),
-    featured: true,
-  },
-  {
     slug: 'make-it-gold',
     title: 'Make it Gold',
     subtitle: 'Cinematic K-Pop',
@@ -152,16 +199,5 @@ export const creations: readonly Creation[] = [
     imageAlt: '비 내리는 푸른 도시에서 하늘을 올려다보는 검은 머리 인물',
     href: 'https://www.youtube.com/watch?v=O4nuR8ohA64',
     tags: ['AI Song', 'K-Pop', 'Anthem'],
-  },
-  {
-    slug: 'star-door-open',
-    title: '별의 문을 열어',
-    subtitle: 'Anime-Cinematic Electro Rock',
-    description:
-      '별의 문을 향해 달려가는 판타지 장면을 빠른 오케스트럴 일렉트로 록으로 완성한 첫 공개 작업입니다.',
-    image: starDoorOpenCover,
-    imageAlt: '별이 빛나는 거대한 문 앞에 선 금발 인물과 빛의 계단',
-    href: 'https://www.youtube.com/watch?v=eSa-MdztRMA',
-    tags: ['AI Song', 'Electro Rock', 'Fantasy'],
   },
 ];
