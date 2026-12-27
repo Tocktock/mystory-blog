@@ -86,7 +86,7 @@ export const creations: readonly Creation[] = [
     description:
       '처음 유튜브에 공개했던 곡입니다. 나침반이 방향을 잃고 등불이 꺼져도 누군가의 이름을 부르며 달리는 장면을 빠른 판타지 록으로 그렸습니다.',
     image: starDoorOpenCover,
-    imageAlt: '별이 빛나는 아치형 문 앞에서 뒤를 돌아보는 금발의 소녀',
+    imageAlt: '별이 빛나는 아치형 문 앞에 선 금발 소녀의 옆모습',
     href: 'https://www.youtube.com/watch?v=yhTRxErsl1s',
     tags: ['AI Song', 'Fantasy Rock', 'Orchestral Rock'],
   },
