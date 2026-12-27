@@ -1,8 +1,10 @@
 ---
 title: '요즘 나는 AI로 노래를 만들고 있다'
 pubDate: 2026-05-25
+updatedDate: 2026-12-28
 description: 'Suno로 노래를 만들고, ChatGPT와 Codex로 영상 업로드 파이프라인을 만들며 느낀 AI 시대의 진입장벽과 창작에 대한 생각입니다.'
 heroImage: '../../../assets/heroes/ai-music-with-suno.jpg'
+heroImageAlt: '별이 가득한 밤하늘 아래 가느다란 초승달을 올려다보는 은발의 아리아'
 lang: 'ko'
 category: 'thought'
 series: 'ai-working-notes'
@@ -25,7 +27,7 @@ tags:
 
 이 글은 내가 요즘 AI를 어떻게 쓰고 있는지, 그리고 그 과정에서 어떤 생각을 하게 되었는지 남겨보려는 기록이다.
 
-글에서 말하는 작업물은 유튜브에 올린 [열려라 별문 | Korean Fantasy Orchestral Pop MV](https://www.youtube.com/watch?v=VYVHObQiZWk)에서 볼 수 있다.
+이 글에서 이야기하는 곡은 유튜브에 올린 [〈열려라 별문〉 가사 영상](https://www.youtube.com/watch?v=67RQMj0sfaI)으로 들을 수 있다.
 
 ## 밴드부를 하던 시절
 
